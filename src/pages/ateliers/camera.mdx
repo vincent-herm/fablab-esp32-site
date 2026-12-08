@@ -1,0 +1,315 @@
+---
+title: 'Caméra — ta webcam Wi-Fi'
+description: "Prends une photo avec l'ESP32, affiche la caméra sur l'écran de la carte, puis regarde-la en direct depuis ton téléphone."
+level: 'intermediaire'
+duration: '2h'
+tags: ['ESP32', 'Caméra', 'OV2640', 'JPEG', 'WiFi']
+---
+
+import Layout from '../../layouts/Layout.astro';
+import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
+import ToiDeJouer from '../../components/ToiDeJouer.astro';
+import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import { siteUrl } from '../../utils/url';
+
+<Layout title="Atelier 11 — Caméra" description="Une webcam Wi-Fi avec l'ESP32 et MicroPython : photo, écran, et image en direct sur ton téléphone.">
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/ateliers/')} class="hover:text-base-content transition-colors">Ateliers</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">Caméra</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="font-mono text-primary/60 text-sm font-bold bg-primary/10 px-3 py-1 rounded-lg">ATELIER 11</span>
+      <DifficultyBadge level="intermediaire" />
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">Caméra : ta webcam Wi-Fi</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-8">
+      Prends une photo, affiche ce que voit la caméra sur l'écran de la carte, puis regarde-la en direct depuis ton téléphone. Et pose-toi la vraie question : qui d'autre peut la voir ? Rien à câbler, tout est déjà sur la carte.
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2 text-sm text-base-content/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        2h
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {['ESP32', 'Caméra', 'OV2640', 'JPEG', 'WiFi'].map(tag => (
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## Ce que tu vas créer
+
+Une petite caméra connectée, en quatre étapes : prendre une photo, tester l'écran, filmer en direct sur l'écran, puis diffuser l'image sur ton téléphone par Wi-Fi.
+
+La même chose qu'une caméra de surveillance du commerce, mais dont tu as écrit chaque ligne : tu sais exactement où va l'image.
+
+---
+
+## Matériel nécessaire
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-medium">Carte TTGO T-Camera Plus</td><td>1</td><td class="text-base-content/60">ESP32 + caméra OV2640 + écran 1,3" 240 × 240 déjà câblés</td></tr>
+      <tr><td class="font-medium">Câble USB</td><td>1</td><td class="text-base-content/60">De données, branché directement sur l'ordinateur (pas de hub)</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython « spécial caméra » déjà installé sur la carte</td></tr>
+      <tr><td class="font-medium">Téléphone</td><td>1</td><td class="text-base-content/60">Pour la manip 04</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Connexions
+
+**Aucune.** La caméra et l'écran sont sur la carte. Pour information, voici les broches utilisées en interne :
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">broches internes</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`Caméra : XCLK → GPIO4    SIOD → GPIO18   SIOC → GPIO23
+         VSYNC → GPIO5   HREF → GPIO27   PCLK → GPIO25
+         D0-D7 → 34 13 26 35 39 38 37 36
+Écran  : SCK → GPIO21    MOSI → GPIO19   CS → GPIO12
+         DC → GPIO15     rétroéclairage → GPIO2`}</code></pre>
+</div>
+
+<Piege titre="Le MicroPython habituel ne connaît pas la caméra">
+
+Le MicroPython que Thonny installe d'habitude n'a pas de module `camera`. Les cartes de l'atelier ont reçu une version spéciale, **TTGO_T_CAMERA_PLUS** du projet [micropython-camera-API](https://github.com/cnadler86/micropython-camera-API). Si tu vois `ImportError: no module named 'camera'`, c'est que la carte n'a pas cette version.
+
+</Piege>
+
+---
+
+## Déroulé (2 h)
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Durée</th><th>Étape</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-mono">10 min</td><td>Présentation : comment une caméra transforme la lumière en octets</td></tr>
+      <tr><td class="font-mono">15 min</td><td>Manip 01 — prendre une photo</td></tr>
+      <tr><td class="font-mono">10 min</td><td>Manip 02 — tester l'écran</td></tr>
+      <tr><td class="font-mono">25 min</td><td>Manip 03 — la caméra sur l'écran</td></tr>
+      <tr><td class="font-mono">30 min</td><td>Manip 04 — ta webcam Wi-Fi</td></tr>
+      <tr><td class="font-mono">20 min</td><td>Discussion : qui peut voir ta caméra ?</td></tr>
+      <tr><td class="font-mono">10 min</td><td>Questions et rangement</td></tr>
+    </tbody>
+  </table>
+</div>
+
+---
+
+## Manip 01 — Prendre une photo
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier11-camera/manip01_photo.py"
+  language="python"
+  title="manip01_photo.py"
+/>
+
+Pour voir la photo : **Affichage → Fichiers**, repère `photo.jpg` dans la partie basse (l'ESP32), **clic droit → Télécharger**, puis ouvre-la sur ton ordinateur.
+
+<Prediction question="La photo fait 320 × 240 pixels. En couleurs 16 bits, cela ferait 320 × 240 × 2 = 153 600 octets. Combien d'octets affiche le Shell ?">
+
+**Environ 6 000 octets**, soit 25 fois moins. La caméra ne livre pas les pixels bruts : elle compresse elle-même l'image en **JPEG** avant de l'envoyer. Le JPEG garde ce que l'œil remarque et jette les détails qu'il ne voit pas.
+
+C'est pour ça qu'une petite puce comme l'ESP32 peut gérer une caméra : elle reçoit des images déjà réduites.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Remplace `FrameSize.QVGA` par `FrameSize.VGA` (640 × 480) : combien d'octets maintenant ?
+- Ajoute `jpeg_quality=30` dans `Camera(...)`, puis `jpeg_quality=95` : compare la taille et la netteté
+- Supprime la boucle des 5 premières captures : la photo est-elle différente ?
+- Pose ton doigt sur l'objectif : que devient la taille du fichier ? Pourquoi ?
+
+</ToiDeJouer>
+
+---
+
+## Manip 02 — Tester l'écran
+
+Pour afficher quelque chose, la carte a besoin du pilote de l'écran : **`st7789.py`**.
+
+1. Télécharge le fichier : [st7789.py sur GitHub](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/camera/st7789.py) (bouton « Download raw file »).
+2. Dans Thonny : **Affichage → Fichiers**, clic droit sur le fichier → **Téléverser vers /**.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier11-camera/manip02_ecran.py"
+  language="python"
+  title="manip02_ecran.py"
+/>
+
+<Prediction question="L'écran fait 240 × 240 pixels, 2 octets par pixel. Combien de mémoire faut-il pour garder une image complète ?">
+
+**115 200 octets**, plus de 100 Ko. Un ESP32 classique n'a qu'environ 300 Ko de mémoire vive pour tout le reste. Cette carte a en plus **8 Mo de PSRAM**, une mémoire externe qui rend possibles l'écran et la caméra ensemble.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Crée ta couleur avec `st7789.couleur(255, 128, 0)` et remplis l'écran avec
+- Écris ton prénom au centre (8 pixels par lettre : calcule le `x`)
+- Dessine une cible avec `ecran.fb.rect` et des carrés de plus en plus petits
+
+</ToiDeJouer>
+
+---
+
+## Manip 03 — La caméra sur l'écran
+
+Chaque image JPEG est **décompressée** par l'ESP32, recadrée au centre en 240 × 240, puis envoyée vers l'écran. Le Shell affiche le nombre d'images par seconde.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier11-camera/manip03_camera_ecran.py"
+  language="python"
+  title="manip03_camera_ecran.py"
+/>
+
+<Prediction question="Une vidéo de cinéma, c'est 24 images par seconde. Combien la carte en affiche-t-elle ?">
+
+**Environ 6.** Pour chaque image, l'ESP32 doit la recevoir, la décompresser (le plus long), puis envoyer 115 200 octets à l'écran. Ça reste fluide pour voir quelqu'un bouger, mais un geste rapide paraît saccadé.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Passe `MIROIR` à `True` : l'écran devient un miroir, comme la caméra avant d'un téléphone
+- Passe `RETOURNER` à `True` : à quoi ça sert, si la carte est montée tête en bas ?
+- Remplace `FrameSize.QVGA` par `FrameSize.R240X240` et retire le recadrage (`scale_…` et `clipper_…`) : les images par seconde augmentent-elles ?
+
+</ToiDeJouer>
+
+<Piege titre="« Failed to capture initial frame »" niveau="attention">
+
+La caméra est déjà occupée par un programme précédent. Clique sur **Stop** dans Thonny, puis débranche et rebranche la carte. Si un fichier `main.py` est sur la carte, il démarre tout seul et garde la caméra : supprime-le ou renomme-le.
+
+</Piege>
+
+---
+
+## Manip 04 — Ta webcam Wi-Fi
+
+C'est le grand final. La carte crée son propre réseau Wi-Fi : l'image s'affiche en même temps sur son écran et sur ton téléphone.
+
+**Avant de lancer**, change `NOM_RESEAU` : chaque carte de la salle doit avoir un nom bien à elle.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier11-camera/manip04_camera_web.py"
+  language="python"
+  title="manip04_camera_web.py"
+/>
+
+1. Sur ton téléphone : **Réglages → Wi-Fi**, choisis ton réseau et tape le mot de passe (`fablab2026`).
+2. Ouvre **Safari** (ou Chrome) et tape l'adresse `192.168.4.1`.
+3. Si l'image est à l'envers, utilise **Miroir** et **Retourner** : l'écran de la carte suit aussi.
+
+<Piege titre="iPhone : « pas de connexion Internet »" niveau="attention">
+
+Le réseau de la carte n'a pas d'accès à Internet, et l'iPhone le signale. C'est normal : **garde-le connecté** et ouvre l'adresse à la main dans Safari.
+
+</Piege>
+
+<Prediction question="Tu appuies sur « Miroir », puis tu débranches et rebranches la carte. L'image est-elle encore en miroir ?">
+
+**Oui.** Le programme enregistre ton choix dans un fichier, `config.json`, sur la carte. Au démarrage, il le relit. Sans ce fichier, la carte oublierait tout à chaque coupure de courant.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Connecte deux téléphones à la même carte : les images par seconde changent-elles ?
+- Ajoute un troisième bouton qui active `cam.colorbar` : la mire de test fabriquée par le capteur lui-même
+- Change le titre de la page web et la couleur des boutons (cherche `#3a7`)
+
+</ToiDeJouer>
+
+<Piege titre="L'image arrive cassée ou pas du tout">
+
+Le programme règle l'horloge de la caméra à **10 MHz** (`xclk_freq`). Au réglage par défaut, 20 MHz, les images arrivaient incomplètes sur notre carte de test. Si l'écran affiche « Camera : pas d'image », essaie une valeur encore plus basse (8 MHz) **avant d'accuser le matériel**.
+
+</Piege>
+
+---
+
+## Discussion — Qui peut voir ta caméra ?
+
+Ta webcam marche. Maintenant, regarde-la avec les yeux de quelqu'un de mal intentionné :
+
+- **Le mot de passe du Wi-Fi est écrit en clair** dans le programme. Qui a eu la carte entre les mains peut le lire.
+- **La page n'a aucune protection** : toute personne connectée au réseau voit l'image et peut appuyer sur les boutons.
+- **Rien n'est chiffré** : l'adresse commence par `http://`, pas `https://`.
+
+<Prediction question="Une caméra de surveillance achetée 20 € en ligne : à ton avis, ces trois problèmes existent-ils aussi ?">
+
+**Souvent, oui.** Mots de passe par défaut jamais changés, pages sans protection, images envoyées vers des serveurs à l'étranger : ce sont les failles les plus courantes des objets connectés. La différence ici, c'est que **tu peux lire le code** et savoir exactement où va l'image.
+
+</Prediction>
+
+---
+
+## Comment ça marche
+
+### Du photon à l'octet
+
+Le capteur OV2640 est une grille de 2 millions de cellules sensibles à la lumière. Chaque cellule produit une tension, convertie en nombre. Le capteur assemble ces nombres en image, la compresse en JPEG, puis l'envoie à l'ESP32 sur 8 fils en parallèle (D0 à D7), au rythme de l'horloge `XCLK`.
+
+### Pourquoi baisser l'horloge répare l'image
+
+Plus l'horloge est rapide, plus les octets se suivent vite sur les 8 fils. Si l'ESP32 n'arrive plus à les lire à temps, il en perd : le JPEG devient illisible. Ralentir l'horloge laisse plus de temps à chaque octet. On perd un peu de vitesse, on gagne une image fiable.
+
+---
+
+## Pour aller plus loin
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+  {[
+    { title: 'Appareil photo', desc: 'Un bouton déclenche une photo enregistrée sur la carte, avec un numéro qui augmente à chaque fois.' },
+    { title: 'Détecteur de mouvement', desc: 'Compare deux images successives : si la taille du JPEG change beaucoup, quelque chose a bougé.' },
+    { title: 'Caméra protégée', desc: 'Ajoute un mot de passe sur la page web, et retire le mot de passe Wi-Fi du code.' },
+  ].map(card => (
+    <div class="rounded-xl border border-base-200/80 bg-base-200/30 p-5">
+      <h4 class="font-semibold text-sm mb-2">{card.title}</h4>
+      <p class="text-xs text-base-content/60">{card.desc}</p>
+    </div>
+  ))}
+</div>
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
+  <a href={siteUrl('/ateliers/ecran-oled/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">Écran OLED et animations</div></div>
+  </a>
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40 cursor-not-allowed">
+    <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
+  </div>
+</div>
+
+</div>
+</Layout>
