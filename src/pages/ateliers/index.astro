@@ -112,12 +112,21 @@ const ateliers = [
     duration: '2h',
     tags: ['ESP32', 'Caméra', 'OV2640', 'JPEG', 'WiFi'],
   },
+  {
+    numero: 12,
+    title: 'M5Stack et badges RFID',
+    description: 'Écran, boutons et badges RFID sur un M5Stack, sans câblage : une serrure à badge puis un GRAFCET qui avance d\'un badge à l\'autre.',
+    href: siteUrl('/ateliers/m5stack-rfid/'),
+    level: 'debutant' as const,
+    duration: '2h',
+    tags: ['ESP32', 'M5Stack', 'RFID', 'Grove', 'GRAFCET'],
+  },
 ];
 ---
 
 <Layout
   title="Ateliers pratiques"
-  description="12 ateliers MicroPython pour débutants en Ardèche. ESP32, NeoPixel, capteurs, RFID, son. Code sur GitHub, matériel fourni, gratuit en 2026."
+  description="13 ateliers MicroPython pour débutants en Ardèche. ESP32, NeoPixel, capteurs, RFID, son. Code sur GitHub, matériel fourni, gratuit en 2026."
 >
   <section class="py-20 hero-pattern border-b border-base-200/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -130,7 +139,7 @@ const ateliers = [
         <div class="flex flex-wrap gap-3 mt-8">
           <div class="inline-flex items-center gap-2 bg-base-200/60 rounded-full px-4 py-2 text-sm">
             <span class="w-2 h-2 rounded-full bg-success"></span>
-            12 ateliers disponibles
+            13 ateliers disponibles
           </div>
           <div class="inline-flex items-center gap-2 bg-base-200/60 rounded-full px-4 py-2 text-sm font-semibold">
             Gratuit en 2026 · 20 € / 3 h dès 2027 · 6 personnes max

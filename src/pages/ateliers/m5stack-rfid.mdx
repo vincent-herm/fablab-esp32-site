@@ -1,0 +1,340 @@
+---
+title: 'M5Stack et badges RFID'
+description: "Écris sur l'écran du M5Stack, fais réagir ses trois boutons, lis des badges RFID, puis construis une serrure à badge et un GRAFCET."
+level: 'debutant'
+duration: '2h'
+tags: ['ESP32', 'M5Stack', 'RFID', 'Grove', 'GRAFCET']
+---
+
+import Layout from '../../layouts/Layout.astro';
+import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
+import ToiDeJouer from '../../components/ToiDeJouer.astro';
+import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import { siteUrl } from '../../utils/url';
+
+<Layout title="Atelier 12 — M5Stack et badges RFID" description="Écran, boutons et badges RFID sur un M5Stack avec MicroPython, sans rien câbler.">
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/ateliers/')} class="hover:text-base-content transition-colors">Ateliers</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">M5Stack et badges RFID</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="font-mono text-primary/60 text-sm font-bold bg-primary/10 px-3 py-1 rounded-lg">ATELIER 12</span>
+      <DifficultyBadge level="debutant" />
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">M5Stack et badges RFID</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-8">
+      Ton prénom sur l'écran, trois boutons qui changent les couleurs, un compteur, puis des badges RFID : d'abord lire leur numéro, ensuite construire une serrure à badge, et enfin un GRAFCET qui avance d'un badge à l'autre. Rien à câbler.
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2 text-sm text-base-content/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        2h
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {['ESP32', 'M5Stack', 'RFID', 'Grove', 'GRAFCET'].map(tag => (
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## Ce que tu vas créer
+
+Six petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
+
+Le but n'est pas de tout écrire toi-même, mais de **comprendre ce que fait le code** et de savoir quoi faire quand il ne marche pas.
+
+---
+
+## Matériel nécessaire
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-medium">M5Stack Core (Basic)</td><td>1</td><td class="text-base-content/60">ESP32 + écran 320 × 240 + 3 boutons, dans un boîtier</td></tr>
+      <tr><td class="font-medium">Lecteur RFID Grove (M5Stack)</td><td>1</td><td class="text-base-content/60">Se branche sur le connecteur Grove rouge, sur le côté</td></tr>
+      <tr><td class="font-medium">Badges ou cartes RFID</td><td>2</td><td class="text-base-content/60">Type MIFARE 13,56 MHz</td></tr>
+      <tr><td class="font-medium">Câble USB-C</td><td>1</td><td class="text-base-content/60">De données, branché directement sur l'ordinateur</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython déjà installé sur le M5Stack</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Connexions
+
+**Une seule** : le câble du lecteur RFID dans le connecteur Grove rouge (port A). Pour information :
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">broches internes</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`Boutons : A → GPIO39   B → GPIO38   C → GPIO37   (0 = appuyé)
+Grove A : SDA → GPIO21   SCL → GPIO22   (bus I2C, lecteur en 0x28)
+Écran   : SCK → GPIO18   MOSI → GPIO23  CS → GPIO14  DC → GPIO27`}</code></pre>
+</div>
+
+---
+
+## Installer les fichiers (une fois)
+
+Le M5Stack a besoin de quelques fichiers en plus de tes programmes : ce sont des **bibliothèques**, du code déjà écrit qui sait parler à l'écran et au lecteur.
+
+1. Télécharge-les sur GitHub (bouton « Download raw file ») :
+   - [ili9342.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/ili9342.py) — l'écran
+   - [mfrc522.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/rc522-rfid/mfrc522.py) et [mfrc522_i2c.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/mfrc522_i2c.py) — le lecteur RFID
+   - [grafcet_complet.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/avance/grafcet/grafcet_complet.py) — le moteur GRAFCET (manip 6)
+2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
+3. Ils apparaissent dans la partie basse du panneau, celle du M5Stack.
+
+<Piege titre="« ImportError: no module named ili9342 »">
+
+Le fichier est resté sur ton ordinateur. Vérifie qu'il apparaît dans la **partie basse** du panneau des fichiers (celle du M5Stack), sinon recommence le téléversement.
+
+</Piege>
+
+---
+
+## Manip 1 — Ton prénom sur l'écran
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip1_ecran_prenom.py"
+  language="python"
+  title="manip1_ecran_prenom.py"
+/>
+
+<Prediction question="Tu écris « Gaëlle » dans PRENOM. Qu'affiche l'écran ?">
+
+**Le « ë » s'affiche mal.** La police intégrée ne connaît que les lettres sans accents (l'ASCII). Écris « Gaelle ».
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change `taille=4` en `taille=6` : combien de lettres tiennent encore sur une ligne ?
+- Remplace `JAUNE` par `VERT`, puis invente ta couleur avec `ili9342.couleur(255, 0, 255)`
+- Ajoute une troisième ligne avec ton âge ou ta ville
+
+</ToiDeJouer>
+
+---
+
+## Manip 2 — Trois boutons, trois couleurs
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip2_boutons_couleurs.py"
+  language="python"
+  title="manip2_boutons_couleurs.py"
+/>
+
+<Prediction question="Tu gardes le doigt appuyé sur A pendant 3 secondes. Combien de « A » s'affichent dans le Shell ?">
+
+**Plusieurs dizaines.** La boucle tourne en permanence (une pause de 50 millisecondes à chaque tour), et **à chaque tour** elle voit que le bouton est appuyé. Pour une couleur, ce n'est pas grave. Pour un compteur, si : c'est le problème que règle la manip 3.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change les trois couleurs
+- Fais en sorte que A et C ensemble mettent l'écran en blanc (indice : `and`)
+- Affiche le nom du bouton en gros sur l'écran, en plus de la couleur
+
+</ToiDeJouer>
+
+---
+
+## Manip 3 — Un compteur à boutons
+
+A ajoute 1, C enlève 1, B remet à zéro. Cette fois, on compte **un seul appui** même si le doigt reste sur le bouton.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip3_compteur.py"
+  language="python"
+  title="manip3_compteur.py"
+/>
+
+<Prediction question="À quoi servent les variables avant_a, avant_b et avant_c ?">
+
+**À se souvenir de l'état du bouton au tour précédent.** On ne compte que quand le bouton **passe** de 1 (relâché) à 0 (appuyé) : c'est un **front**. Garder le doigt appuyé ne compte donc qu'une fois. Les automates industriels utilisent exactement la même idée, et tu la retrouveras dans le GRAFCET de la manip 6.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Fais compter A de 10 en 10
+- Empêche le compteur de descendre sous zéro
+- Affiche le nombre en rouge quand il dépasse 20
+
+</ToiDeJouer>
+
+---
+
+## Manip 4 — Lire le numéro d'un badge
+
+Branche le lecteur RFID sur le connecteur Grove rouge, puis approche un badge.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip4_lire_badge.py"
+  language="python"
+  title="manip4_lire_badge.py"
+/>
+
+**Note les numéros de tes deux badges** : les manips 5 et 6 en ont besoin.
+
+<Prediction question="Tu approches deux badges différents. Le numéro est-il le même ?">
+
+**Non.** Chaque badge a un numéro unique, gravé à la fabrication : 4 octets écrits en hexadécimal, comme `BC:38:C9:49`. C'est ce numéro qui permet à une porte de reconnaître ton badge.
+
+</Prediction>
+
+<Piege titre="Rien ne s'affiche quand j'approche un badge" niveau="attention">
+
+Regarde la ligne « Appareils I2C trouves » dans le Shell. Si `0x28` n'y est pas, le lecteur n'est pas vu : vérifie que le câble est bien enfoncé des deux côtés, dans le connecteur **rouge** (port A). Si `0x28` y est, approche le badge plus près, à plat, au centre du lecteur.
+
+</Piege>
+
+---
+
+## Manip 5 — Badge accepté ou refusé
+
+Une serrure à badge : écran vert si le badge est dans la liste, rouge sinon.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip5_badge_accepte.py"
+  language="python"
+  title="manip5_badge_accepte.py"
+/>
+
+**Avant de lancer**, remplace le numéro de `BADGES_AUTORISES` par celui d'un de tes badges.
+
+<Prediction question="Tu approches ton deuxième badge, celui qui n'est pas dans la liste. Que se passe-t-il ?">
+
+**Écran rouge, « REFUSE », et son numéro s'affiche.** Le programme cherche le numéro dans la liste avec `in` : s'il n'y est pas, c'est refusé.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Ajoute ton deuxième badge à la liste : les deux sont acceptés
+- Compte les refus et affiche-les sur l'écran
+- Après trois refus de suite, bloque la serrure 10 secondes
+
+</ToiDeJouer>
+
+---
+
+## Manip 6 — Un GRAFCET piloté par deux badges
+
+Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. Ici, deux étapes : le badge 1 fait passer de l'étape 0 à l'étape 1, puis le badge 2 ramène à l'étape 0. Le programme utilise le <a href={siteUrl('/avance/grafcet/')}>moteur GRAFCET du fablab</a> et dessine le GRAFCET sur l'écran.
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">le GRAFCET</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`╔═════════╗
+║ Étape 0 ║  attente du badge 1   (étape initiale)
+╚════╤════╝
+     ┼  T0 : ↑ badge 1
+┌────┴────┐
+│ Étape 1 │  attente du badge 2
+└────┬────┘
+     ┼  T1 : ↑ badge 2
+     └──► retour à l'étape 0`}</code></pre>
+</div>
+
+**Avant de lancer**, mets les numéros de tes deux badges dans `BADGE_1` et `BADGE_2`.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip6_grafcet_badges.py"
+  language="python"
+  title="manip6_grafcet_badges.py"
+/>
+
+<Prediction question="Tu es à l'étape 0 et tu présentes le badge 2. Que se passe-t-il ?">
+
+**Rien ne change : on reste à l'étape 0**, et l'écran affiche « pas ce badge ». La transition T1 part de l'étape 1 : tant que l'étape 1 n'est pas active, T1 ne peut pas être franchie. C'est une règle de base du GRAFCET : une transition n'est franchissable que si l'étape d'avant est active.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Laisse le badge 1 posé sur le lecteur : le GRAFCET avance-t-il plusieurs fois ? Pourquoi ? (indice : `fm`, le front montant)
+- Appuie sur le bouton C : à quelle étape revient-on ?
+- Ajoute une étape 2 : badge 1, puis badge 2, puis de nouveau badge 1 pour revenir au début
+
+</ToiDeJouer>
+
+---
+
+## Quand ça ne marche pas
+
+<Piege titre="La carte redémarre toute seule" niveau="attention">
+
+Si le Shell affiche « Brownout detector was triggered », la tension a chuté : la carte manque de courant. Ça arrive surtout quand on fait du **son** avec le haut-parleur alors que le M5Stack est branché sur un hub USB. Branche-le directement sur l'ordinateur, et évite le son. C'est un problème **matériel** qui ressemble à un bug.
+
+</Piege>
+
+<Piege titre="« could not enter raw repl » ou port occupé">
+
+Un seul programme à la fois peut parler à la carte par le câble USB. Si un autre logiciel l'utilise, ferme-le, puis clique sur **Stop** dans Thonny.
+
+</Piege>
+
+### Si tu demandes de l'aide à une IA
+
+Une IA de discussion ne voit pas ta carte : c'est toi qui fais le lien. Pour qu'elle t'aide vraiment :
+
+1. **Décris ton matériel** : « M5Stack Core Basic, lecteur RFID Grove M5Stack sur le port A, MicroPython ».
+2. **Avance par petites étapes** : l'écran d'abord, puis les boutons, puis le badge. Pas tout d'un coup.
+3. **Recolle l'erreur exacte**, avec la dernière ligne et le numéro de ligne, au lieu de dire « ça ne marche pas ».
+4. **Demande-toi si c'est le matériel ou le programme** : un câble mal enfoncé, une carte qui redémarre, ce n'est pas le code.
+
+---
+
+## Pour aller plus loin
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+  {[
+    { title: 'Pointeuse', desc: 'Chaque badge affiche un prénom et le nombre de passages de la journée.' },
+    { title: 'Jeu de piste', desc: 'Un GRAFCET à 4 étapes : il faut trouver les badges cachés dans le bon ordre.' },
+    { title: 'Coffre à code', desc: 'Badge accepté, puis code secret avec les boutons A, B, C pour ouvrir.' },
+  ].map(card => (
+    <div class="rounded-xl border border-base-200/80 bg-base-200/30 p-5">
+      <h4 class="font-semibold text-sm mb-2">{card.title}</h4>
+      <p class="text-xs text-base-content/60">{card.desc}</p>
+    </div>
+  ))}
+</div>
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
+  <a href={siteUrl('/ateliers/camera/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">Caméra : ta webcam Wi-Fi</div></div>
+  </a>
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40 cursor-not-allowed">
+    <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
+  </div>
+</div>
+
+</div>
+</Layout>
