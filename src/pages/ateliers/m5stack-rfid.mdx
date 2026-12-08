@@ -99,7 +99,7 @@ Le M5Stack a besoin de quelques fichiers en plus de tes programmes : ce sont des
 1. Télécharge-les sur GitHub (bouton « Download raw file ») :
    - [ili9342.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/ili9342.py) — l'écran
    - [mfrc522.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/rc522-rfid/mfrc522.py) et [mfrc522_i2c.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/mfrc522_i2c.py) — le lecteur RFID
-   - [grafcet_complet.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/avance/grafcet/grafcet_complet.py) — le moteur GRAFCET (manip 6)
+   - [grafcet_complet.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/avance/grafcet/grafcet_complet.py) — le moteur GRAFCET (manips 6 et 7)
 2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
 3. Ils apparaissent dans la partie basse du panneau, celle du M5Stack.
 
@@ -281,6 +281,80 @@ Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. I
 - Laisse le badge 1 posé sur le lecteur : le GRAFCET avance-t-il plusieurs fois ? Pourquoi ? (indice : `fm`, le front montant)
 - Appuie sur le bouton C : à quelle étape revient-on ?
 - Ajoute une étape 2 : badge 1, puis badge 2, puis de nouveau badge 1 pour revenir au début
+
+</ToiDeJouer>
+
+---
+
+## Bonus — Manip 7 : un GRAFCET à 6 étapes
+
+Un petit jeu, **la course contre la montre** : appuie sur A, puis passe et retire un badge le plus de fois possible en 10 secondes. N'importe quel badge fonctionne. Derrière le jeu, un GRAFCET qui réunit presque tout : **divergence ET** (deux branches en même temps), une **boucle** dans une branche pendant que l'autre avance, une **divergence OU** et une **convergence ET**.
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">le GRAFCET</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`                 ╔═════════╗
+                 ║ Étape 0 ║  Veille
+                 ╚════╤════╝
+                      ┼  T0 : ↑A
+     ═════════════════╪═════════════════   divergence ET
+     │                                 │
+┌────┴────┐                       ┌────┴────┐
+│ Étape 1 │ Passe un badge        │ Étape 3 │ Chrono
+└────┬────┘                       └────┬────┘
+     ├──────────────┐  divergence OU   ┼  T3 : 7 s
+     ┼ T1 : ↑badge  │               ┌────┴────┐
+┌────┴────┐         │               │ Étape 4 │ Dépêche-toi !
+│ Étape 2 │ +1 pt   │               └────┬────┘
+└────┬────┘         │                    ┼  T4 : 3 s
+     ┼ T2 : ↓badge  │               ┌────┴────┐
+     └──► étape 1   │               │ Étape 5 │ Temps écoulé
+     (boucle)       │               └────┬────┘
+                    ═══════════════════════   convergence ET
+                              ┼  T5 : pas de badge posé
+                              └──► étape 0`}</code></pre>
+</div>
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip7_grafcet_course.py"
+  language="python"
+  title="manip7_grafcet_course.py"
+/>
+
+<Prediction question="Pendant que tu passes ton badge (boucle 1 → 2 → 1), le chrono avance-t-il ?">
+
+**Oui.** Après la divergence ET, **deux étapes sont actives en même temps** : l'une dans la branche du joueur, l'autre dans celle du chrono. Chaque branche avance de son côté. Regarde l'écran : deux cases sont vertes à la fois.
+
+</Prediction>
+
+<Prediction question="Les 10 secondes sont écoulées (étape 5), mais ton badge est encore posé (étape 2). Que se passe-t-il ?">
+
+**Le GRAFCET attend que tu retires le badge.** T5 est une **convergence ET** : elle n'est franchie que si l'étape 1 **et** l'étape 5 sont actives. Tant que tu es à l'étape 2, la branche du joueur n'a pas fini. Dès que tu retires le badge, tu reviens à l'étape 1, T5 est franchie, et on retourne en veille.
+
+</Prediction>
+
+### Comment on dessine sans ralentir le GRAFCET
+
+Le programme dessine tout le GRAFCET **une seule fois**, au démarrage. Ensuite, il ne redessine **que ce qui change** : une case d'étape, le score, le chrono. Redessiner tout l'écran à chaque cycle prendrait trop de temps, et l'écran clignoterait.
+
+Le GRAFCET tourne à un **cycle fixe de 50 ms**, et une lecture de badge en prend déjà 30. Pour que le dessin ne le retarde jamais, le programme utilise **deux tâches** (`_thread`) :
+
+- **la boucle GRAFCET** lit les entrées, franchit les transitions, et note seulement ce qu'il faudrait afficher, avec `publier()` ;
+- **la tâche d'affichage** dort, se réveille quand quelque chose a changé, redessine, et se rendort. Si elle met 200 ms, l'écran est un peu en retard, mais le GRAFCET reste à l'heure.
+
+La boucle compte ses **débordements** (un cycle qui dépasse 50 ms) et les affiche dans le Shell : il ne doit y en avoir aucun.
+
+<Piege titre="Une tâche qui « vérifie souvent » dérègle l'horloge">
+
+Sur l'ESP32, MicroPython n'exécute **qu'une tâche à la fois** : elles se passent la main. Une première version réveillait la tâche d'affichage toutes les 10 ms pour voir s'il y avait du nouveau : les cycles de 50 ms duraient alors entre 40 et 59 ms. Bloquée sur un **verrou** que la boucle libère quand l'affichage change, la tâche ne coûte plus rien : les cycles reviennent entre 49 et 51 ms.
+
+</Piege>
+
+<ToiDeJouer>
+
+- Passe la partie à 20 secondes (indice : les deux temporisations)
+- Ajoute une étape « Bravo » entre l'étape 5 et le retour en veille, qui reste 2 secondes
+- Fais compter double pendant l'étape 4 (« Dépêche-toi ! »)
 
 </ToiDeJouer>
 
