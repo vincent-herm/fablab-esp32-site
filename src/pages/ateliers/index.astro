@@ -121,12 +121,21 @@ const ateliers = [
     duration: '2h',
     tags: ['ESP32', 'M5Stack', 'RFID', 'Grove', 'GRAFCET'],
   },
+  {
+    numero: 13,
+    title: 'Modifier sa voix',
+    description: 'Une note, une mélodie, puis ta voix enregistrée et transformée : chipmunk, géant, à l\'envers, écho. Sur une carte audio ESP32, avec un casque.',
+    href: siteUrl('/ateliers/modifier-sa-voix/'),
+    level: 'debutant' as const,
+    duration: '2h',
+    tags: ['ESP32', 'Audio', 'Micro', 'I2S', 'Son'],
+  },
 ];
 ---
 
 <Layout
   title="Ateliers pratiques"
-  description="13 ateliers MicroPython pour débutants en Ardèche. ESP32, NeoPixel, capteurs, RFID, son. Code sur GitHub, matériel fourni, gratuit en 2026."
+  description="14 ateliers MicroPython pour débutants en Ardèche. ESP32, NeoPixel, capteurs, RFID, son. Code sur GitHub, matériel fourni, gratuit en 2026."
 >
   <section class="py-20 hero-pattern border-b border-base-200/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -139,7 +148,7 @@ const ateliers = [
         <div class="flex flex-wrap gap-3 mt-8">
           <div class="inline-flex items-center gap-2 bg-base-200/60 rounded-full px-4 py-2 text-sm">
             <span class="w-2 h-2 rounded-full bg-success"></span>
-            13 ateliers disponibles
+            14 ateliers disponibles
           </div>
           <div class="inline-flex items-center gap-2 bg-base-200/60 rounded-full px-4 py-2 text-sm font-semibold">
             Gratuit en 2026 · 20 € / 3 h dès 2027 · 6 personnes max

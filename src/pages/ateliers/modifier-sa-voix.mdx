@@ -1,0 +1,365 @@
+---
+title: 'Modifier sa voix'
+description: "Fais sonner une carte audio ESP32 : une note, une mélodie, puis enregistre ta voix et transforme-la en chipmunk, en géant, à l'envers et avec de l'écho."
+level: 'debutant'
+duration: '2h'
+tags: ['ESP32', 'Audio', 'Micro', 'I2S', 'Son']
+---
+
+import Layout from '../../layouts/Layout.astro';
+import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
+import ToiDeJouer from '../../components/ToiDeJouer.astro';
+import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import { siteUrl } from '../../utils/url';
+
+<Layout title="Atelier 13 — Modifier sa voix" description="Enregistre ta voix sur une carte ESP32 Audio Kit et transforme-la avec MicroPython : chipmunk, géant, à l'envers, écho.">
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/ateliers/')} class="hover:text-base-content transition-colors">Ateliers</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">Modifier sa voix</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="font-mono text-primary/60 text-sm font-bold bg-primary/10 px-3 py-1 rounded-lg">ATELIER 13</span>
+      <DifficultyBadge level="debutant" />
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">Modifier sa voix</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-8">
+      Un son, pour un ordinateur, c'est une longue liste de nombres. Tu vas en calculer une pour jouer une note, puis une mélodie, puis enregistrer ta voix et la transformer : voix de chipmunk, voix de géant, voix à l'envers, écho. Tout est déjà câblé sur la carte : il suffit d'un casque.
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2 text-sm text-base-content/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        2h
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {['ESP32', 'Audio', 'Micro', 'I2S', 'Son'].map(tag => (
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## Ce que tu vas créer
+
+Sept petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, tu écoutes, puis tu le modifies.
+
+L'atelier commence et finit par une démonstration : la même carte, programmée en langage C, qui **change ta voix en direct**, demi-ton par demi-ton, réglée depuis un téléphone. À la fin, tu comprendras pourquoi MicroPython ne sait pas le faire et ce que fait le C de plus.
+
+---
+
+## Matériel nécessaire
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-medium">ESP32 Audio Kit V2.2 (AI-Thinker)</td><td>1 par binôme</td><td class="text-base-content/60">ESP32 + puce audio AC101 + micro + prise casque, déjà câblés</td></tr>
+      <tr><td class="font-medium">Casque ou écouteurs (jack 3,5 mm)</td><td>1 par binôme</td><td class="text-base-content/60">Dans la prise marquée EARPHONES</td></tr>
+      <tr><td class="font-medium">Câble micro-USB</td><td>1</td><td class="text-base-content/60">De données, dans le port marqué UART</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython déjà installé sur la carte</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Comment le son circule
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">du micro au casque</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`micro ──► puce audio AC101 ──── I2S (les nombres du son) ────► ESP32
+casque ◄── puce audio AC101 ◄─── I2S ─────────────────────────── ESP32
+                 ▲
+                 └──── I2C (les réglages : volume, gain du micro) ── ESP32
+
+22 050 nombres par seconde, chacun entre -32 768 et +32 767`}</code></pre>
+</div>
+
+La puce audio transforme la vibration du micro en nombres, et les nombres en vibration pour le casque. L'ESP32 ne fait que calculer.
+
+---
+
+## Installer le pilote (une fois)
+
+La carte a besoin d'un fichier en plus de tes programmes : `son.py`, le **pilote** qui sait allumer la puce audio, jouer et enregistrer.
+
+1. Télécharge-le sur GitHub (bouton « Download raw file ») : [son.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/atelier13-voix/son.py)
+2. Dans Thonny : **Affichage → Fichiers**, clic droit sur `son.py` → **Téléverser vers /**.
+3. Il apparaît dans la partie basse du panneau, celle de la carte.
+
+<Piege titre="« ImportError: no module named son »">
+
+Le fichier est resté sur ton ordinateur. Vérifie qu'il apparaît dans la **partie basse** du panneau des fichiers (celle de la carte), sinon recommence le téléversement.
+
+</Piege>
+
+---
+
+## Manip 1 — Vérifier la carte
+
+L'ESP32 parle à la puce audio par le **bus I2C**, deux fils, comme à un capteur. On regarde qui répond.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip01_verifier_carte.py"
+  language="python"
+  title="manip01_verifier_carte.py"
+/>
+
+<Prediction question="Le Shell affiche « 0x1a ». C'est quoi, ce nombre ?">
+
+**L'adresse de la puce audio sur le bus I2C.** Chaque composant branché sur ce bus a la sienne, écrite en hexadécimal (base 16) : 0x1A vaut 26. Si la liste est vide, la carte ne voit pas sa puce audio : rien de ce qui suit ne marchera.
+
+</Prediction>
+
+<Piege titre="Ton tutoriel trouvé sur Internet ne marche pas sur cette carte">
+
+Il existe **deux versions** de l'ESP32 Audio Kit, vendues sous le même nom : l'une avec une puce **ES8388** (adresse 0x10), l'autre avec une **AC101** (adresse 0x1A), comme ici. La plupart des tutoriels visent l'ES8388 et laissent la carte muette. C'est pour ça que la manip 1 vérifie l'adresse.
+
+</Piege>
+
+---
+
+## Manip 2 — Premier son : un La
+
+Un son, c'est une vibration. Pour faire un La, la membrane du casque doit vibrer **440 fois par seconde**. On calcule donc une sinusoïde, échantillon par échantillon.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip02_premier_son.py"
+  language="python"
+  title="manip02_premier_son.py"
+/>
+
+<Prediction question="Combien de nombres le programme calcule-t-il pour une seconde de son ?">
+
+**22 050**, la fréquence d'échantillonnage. Le Shell les annonce avant le calcul, et tu sens que ça prend un moment. Un CD en utilise 44 100 par seconde et par oreille.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Remplace 440 par 880 : la note monte d'**une octave**. Et 220 ?
+- Monte jusqu'à 10 000, puis 15 000 Hz : à partir de quand ne l'entends-tu plus ? (ça dépend de l'âge !)
+- Change `FORCE` entre 0.05 et 0.5 : qu'est-ce qui change, la hauteur ou le volume ?
+
+</ToiDeJouer>
+
+---
+
+## Manip 3 — Une mélodie
+
+Chaque note a sa fréquence. La fonction `son.note()` fait le calcul de la manip 2 pour nous, en plus rapide : elle ne calcule qu'**une seule vibration** et la répète.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip03_melodie.py"
+  language="python"
+  title="manip03_melodie.py"
+/>
+
+<Prediction question="Do vaut 262 Hz et Do+ (le Do du dessus) vaut 523 Hz. Tu vois le lien ?">
+
+**Monter d'une octave, c'est doubler la fréquence** : 262 × 2 ≈ 523. Entre les deux, les sept notes de la gamme se répartissent en douze demi-tons, chacun environ 6 % plus aigu que le précédent.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Écris une autre mélodie dans la liste `MELODIE` (Au clair de la lune : Do Do Do Ré Mi Ré Do Mi Ré Ré Do)
+- Joue toute la mélodie une octave plus haut (indice : `2 * NOTES[nom]`)
+- Ajoute des notes plus graves au dictionnaire `NOTES`, en divisant par 2
+
+</ToiDeJouer>
+
+---
+
+## Manip 4 — S'enregistrer
+
+Le micro est le petit cylindre noir marqué **MIC1** sur la carte. Après le bip, parle tout près pendant 3 secondes.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip04_enregistrer.py"
+  language="python"
+  title="manip04_enregistrer.py"
+/>
+
+<Prediction question="3 secondes de voix, combien de nombres ? Et combien de place en mémoire ?">
+
+**66 150 nombres** (3 × 22 050), de 2 octets chacun : **environ 130 ko**. L'ESP32 a assez de mémoire pour une bonne minute, pas beaucoup plus. C'est pour ça que les enregistreurs gardent le son sur une carte mémoire.
+
+</Prediction>
+
+<Piege titre="Le niveau affiche presque 0 %, ou plus de 95 %">
+
+Le **gain du micro** règle son amplification, de 0 à 7. Si tu parles loin ou doucement, monte `GAIN_MICRO` à 4 ou 5. Si le niveau dépasse 95 %, le son **sature** : les sommets de la vibration sont coupés, la voix grésille. Descends à 1 ou 2.
+
+</Piege>
+
+---
+
+## Manip 5 — Voix de chipmunk et voix de géant
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip05_chipmunk_geant.py"
+  language="python"
+  title="manip05_chipmunk_geant.py"
+/>
+
+<Prediction question="On garde un échantillon sur deux. La voix va-t-elle seulement devenir plus aiguë ?">
+
+**Non : elle devient aussi deux fois plus rapide.** Lire un nombre sur deux à la même vitesse, c'est faire défiler le son deux fois plus vite, comme un disque accéléré. Tout monte d'une octave, y compris le timbre, et c'est ce qui donne l'effet chipmunk. Le géant, c'est l'inverse : deux fois plus lent, une octave plus grave.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Garde un échantillon sur trois : encore plus aigu, encore plus court
+- Fais un géant qui répète chaque échantillon trois fois
+- Combine : chipmunk de ta voix, puis géant du chipmunk. Retrouves-tu ta voix ?
+
+</ToiDeJouer>
+
+Le calcul prend quelques secondes : MicroPython traite les 66 150 nombres **un par un**. Garde ça en tête pour la fin de l'atelier.
+
+---
+
+## Manip 6 — Ta voix à l'envers
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip06_envers.py"
+  language="python"
+  title="manip06_envers.py"
+/>
+
+<Prediction question="Tu dis « bonjour ». À l'envers, entends-tu « ruojnob » ?">
+
+**Pas vraiment.** Chaque son est retourné lui aussi : un « b » qui claque d'un coup devient un son qui monte puis s'arrête net. Le mot devient une langue inconnue.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- **Le défi** : enregistre une phrase à l'envers, de façon que sa version retournée redevienne compréhensible. Écoute d'abord bien le résultat de ta phrase normale à l'envers, puis imite-la.
+
+</ToiDeJouer>
+
+---
+
+## Manip 7 — Ajouter un écho
+
+Un écho, c'est le son qui revient un peu plus tard et un peu moins fort. Pour chaque échantillon : **sortie = voix + 0,5 × sortie d'il y a 0,25 seconde**.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier13-voix/manip07_echo.py"
+  language="python"
+  title="manip07_echo.py"
+/>
+
+<Prediction question="Combien de fois entends-tu ta voix revenir ?">
+
+**Plusieurs fois, de plus en plus faible.** Le programme réinjecte la **sortie** (qui contient déjà l'écho), pas seulement la voix : chaque répétition s'ajoute à la suivante en perdant la moitié de sa force. Après six fois, il ne reste que 1,5 % du son, inaudible.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- `RETARD = 0.05` : l'écho se transforme en effet de salle de bain
+- `ATTENUATION = 0.8` : un écho de cathédrale, très long
+- `ATTENUATION = 1.0` : que se passe-t-il ? Pourquoi le programme borne-t-il la sortie avec `max` et `min` ?
+
+</ToiDeJouer>
+
+---
+
+## Et le temps réel ?
+
+Toutes tes manips **enregistrent d'abord, puis transforment** : tu parles, tu attends, tu écoutes. Le modificateur de voix de la démonstration fait tout en même temps : il écoute, calcule et joue, par blocs de 6 millisecondes, sans jamais prendre de retard.
+
+<Prediction question="La manip 5 met plusieurs secondes à traiter 3 secondes de voix. Pourrait-elle tourner en direct ?">
+
+**Non.** Pour suivre en direct, il faut traiter chaque seconde de son en **moins d'une seconde**, et la manip 5, qui ne fait qu'une opération très simple, prend déjà plus de temps que le son lui-même. MicroPython lit le programme ligne par ligne pendant qu'il l'exécute. Le C est traduit d'avance en instructions du processeur : environ **cent fois plus rapide**. Le modificateur de la démo calcule bien plus que la manip 5 (il repère la hauteur de ta voix et la recompose par petits morceaux) et n'utilise pourtant qu'un tiers de son temps.
+
+</Prediction>
+
+Ce que fait le modificateur en plus : la manip 5 change **en même temps** la hauteur, la vitesse et le timbre. Le modificateur, lui, change la hauteur **demi-ton par demi-ton** sans changer la vitesse, et règle le timbre à part, pour passer d'une voix d'homme à une voix de femme ou d'enfant. C'est la technique utilisée dans les logiciels de musique, appelée **PSOLA**.
+
+---
+
+## Quand ça ne marche pas
+
+<Piege titre="Silence total dans le casque" niveau="attention">
+
+Vérifie que le casque est dans la prise **EARPHONES** (pas LINE IN), et que la manip 1 trouve bien `0x1a`. N'appuie pas sur le bouton **BOOT** pendant que le son tourne : il est relié à l'horloge de la puce audio.
+
+</Piege>
+
+<Piege titre="Le son grésille">
+
+Le son est trop fort pour la sortie casque. Garde le volume vers 50-60 et `FORCE` à 0,25 au maximum.
+
+</Piege>
+
+<Piege titre="Thonny n'arrive pas à se connecter à la carte">
+
+La carte redémarre chaque fois qu'on ouvre la liaison USB. Clique une deuxième fois sur **Stop** dans Thonny. Si un autre logiciel utilise le port, ferme-le.
+
+</Piege>
+
+### Si tu demandes de l'aide à une IA
+
+Une IA de discussion ne voit pas ta carte : c'est toi qui fais le lien. Pour qu'elle t'aide vraiment :
+
+1. **Décris ton matériel** : « ESP32 Audio Kit V2.2, puce audio **AC101** (pas ES8388), MicroPython 1.29 ». Sans la précision sur la puce, elle te proposera le mauvais code.
+2. **Avance par petites étapes** : une note d'abord, puis l'enregistrement, puis l'effet.
+3. **Recolle l'erreur exacte**, avec la dernière ligne et le numéro de ligne.
+4. **Demande-toi si c'est le matériel ou le programme** : un casque mal enfoncé, ce n'est pas le code.
+
+---
+
+## Pour aller plus loin
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+  {[
+    { title: 'Robot', desc: 'Multiplie ta voix par une sinusoïde à 50 Hz : elle devient métallique.' },
+    { title: 'Talkie-walkie', desc: 'Coupe les graves et les aigus, ajoute un peu de saturation et un « kssh » à la fin.' },
+    { title: 'Boîte à rythme', desc: 'Enregistre trois bruits de bouche et rejoue-les en boucle selon une partition.' },
+  ].map(card => (
+    <div class="rounded-xl border border-base-200/80 bg-base-200/30 p-5">
+      <h4 class="font-semibold text-sm mb-2">{card.title}</h4>
+      <p class="text-xs text-base-content/60">{card.desc}</p>
+    </div>
+  ))}
+</div>
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
+  <a href={siteUrl('/ateliers/m5stack-rfid/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">M5Stack et badges RFID</div></div>
+  </a>
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40 cursor-not-allowed">
+    <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
+  </div>
+</div>
+
+</div>
+</Layout>
