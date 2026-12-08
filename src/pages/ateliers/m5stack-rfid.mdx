@@ -280,7 +280,7 @@ Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. I
 
 - Laisse le badge 1 posé sur le lecteur : le GRAFCET avance-t-il plusieurs fois ? Pourquoi ? (indice : `fm`, le front montant)
 - Appuie sur le bouton C : à quelle étape revient-on ?
-- Ajoute une étape 2 : badge 1, puis badge 2, puis de nouveau badge 1 pour revenir au début
+- Ajoute une étape 2 : badge 1, puis badge 2, puis de nouveau badge 1 pour revenir au début (indice : il faut aussi lui faire une place à l'écran, dans `dessiner_etape` et `tache_affichage`)
 
 </ToiDeJouer>
 
@@ -337,6 +337,12 @@ Un petit jeu, **la course contre la montre** : appuie sur A, puis passe et retir
 
 Le programme dessine tout le GRAFCET **une seule fois**, au démarrage. Ensuite, il ne redessine **que ce qui change** : une case d'étape, le score, le chrono. Redessiner tout l'écran à chaque cycle prendrait trop de temps, et l'écran clignoterait.
 
+<Prediction question="Dans la manip 6, la boucle dessine elle-même : le cycle qui dessine dure environ 110 ms au lieu de 50. Le moteur, lui, compte 50 ms par cycle pour ses temporisations. Si la manip 7 faisait pareil, que deviendrait le chrono de 10 secondes ?">
+
+**Il durerait plus longtemps que 10 vraies secondes**, car chaque cycle qui dessine compterait 50 ms alors qu'il en dure 110. Et le chrono se redessine chaque seconde ! Dans la manip 6, ce n'est pas grave : il n'y a aucune temporisation. Dans la manip 7, le dessin doit donc tourner **à part**.
+
+</Prediction>
+
 Le GRAFCET tourne à un **cycle fixe de 50 ms**, et une lecture de badge en prend déjà 30. Pour que le dessin ne le retarde jamais, le programme utilise **deux tâches** (`_thread`) :
 
 - **la boucle GRAFCET** lit les entrées, franchit les transitions, et note seulement ce qu'il faudrait afficher, avec `publier()` ;
@@ -352,7 +358,7 @@ Sur l'ESP32, MicroPython n'exécute **qu'une tâche à la fois** : elles se pass
 
 <ToiDeJouer>
 
-- Passe la partie à 20 secondes (indice : les deux temporisations)
+- Passe la partie à 20 secondes (indice : `DUREE_CHRONO` et `DUREE_FIN`, en millisecondes)
 - Ajoute une étape « Bravo » entre l'étape 5 et le retour en veille, qui reste 2 secondes
 - Fais compter double pendant l'étape 4 (« Dépêche-toi ! »)
 
