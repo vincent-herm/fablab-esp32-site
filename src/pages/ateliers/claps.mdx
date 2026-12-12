@@ -113,7 +113,7 @@ C'est un potentiomètre **multitour** : il faut jusqu'à **25 tours** pour aller
   title="manip1_compteur.py"
 />
 
-<Prediction question="Que se passe-t-il si tu remplaces ANTI_REBOND = 150 par ANTI_REBOND = 0 ?">
+<Prediction question="Que se passe-t-il si tu remplaces ANTI_REBOND = 200 par ANTI_REBOND = 0 ?">
 
 **Un seul clap est compté plusieurs fois**, parfois des dizaines. Un clap ne fait pas passer la sortie à 0 une seule fois : pendant environ 40 millisecondes, elle **hésite** entre 0 et 1, très vite. L'anti-rebond compte le premier 0, puis ignore le capteur le temps que la rafale soit passée. Les boutons font la même chose : c'est un problème qu'on retrouve partout en électronique.
 
