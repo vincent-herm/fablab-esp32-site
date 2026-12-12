@@ -56,10 +56,11 @@ import { siteUrl } from '../../utils/url';
 
 ## Ce que tu vas créer
 
-Deux petits programmes, chacun **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
+Trois petits programmes, chacun **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
 
 1. **Un thermomètre** : une sonde DS18B20 mesure la température, l'écran l'affiche.
 2. **Une station météo** : un capteur BME280 mesure la température, la pression de l'air et l'humidité, l'écran affiche les trois.
+3. **La météo sur ton téléphone** : la carte crée son réseau WiFi et un petit site web qui affiche les trois mesures.
 
 Chaque fichier contient aussi un bloc **« POUR L'IA QUI LIT CE CODE »** : si tu demandes à une IA de faire évoluer ton programme, colle-lui le fichier entier, elle saura quelle carte et quels composants tu utilises.
 
@@ -113,7 +114,7 @@ Tes programmes ont besoin de deux **bibliothèques** : du code déjà écrit qui
 
 1. Télécharge-les sur GitHub (bouton « Download raw file ») :
    - [ssd1306.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/oled/ssd1306.py) — l'écran OLED
-   - [bme280.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/atelier3-station-meteo/bme280.py) — le capteur BME280 (manip 2)
+   - [bme280.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/atelier3-station-meteo/bme280.py) — le capteur BME280 (manips 2 et 3)
 2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
 3. Ils apparaissent dans la partie basse du panneau, celle de l'ESP32.
 
@@ -185,6 +186,45 @@ Ajoute le BME280 sur les mêmes broches que l'écran (la sonde DS18B20 peut rest
 - Affiche la pression « météo » : ajoute ton altitude en mètres divisée par 8 (`pression + altitude / 8`) et compare avec le bulletin
 
 </ToiDeJouer>
+
+---
+
+## Manip 3 — La météo sur ton téléphone
+
+La carte crée **son propre réseau WiFi** et un petit site web. Sur ton téléphone, tu vois les trois grandeurs, mises à jour toutes les 2 secondes, pendant que l'écran OLED continue d'afficher. Même branchement qu'à la manip 2.
+
+1. Dans le programme, change `NOM_RESEAU` pour un nom à toi (plusieurs cartes dans la salle : sinon on ne sait plus laquelle est laquelle).
+2. Lance le programme dans Thonny.
+3. Sur ton téléphone : **Réglages → WiFi →** ton réseau, mot de passe `fablab2026`.
+4. Ouvre le navigateur et tape l'adresse **192.168.4.1**.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier3-station-meteo/manip3_serveur_web.py"
+  language="python"
+  title="manip3_serveur_web.py"
+/>
+
+<Prediction question="La page s'ouvre une seule fois, mais les chiffres changent tout seuls. Qui va chercher les nouvelles mesures ?">
+
+**Le téléphone.** La page contient un petit programme en JavaScript qui, toutes les 2 secondes, demande l'adresse `/mesures` à la carte. La carte répond seulement les trois nombres (au format JSON), et le téléphone les met à la place des anciens. Le serveur ne renvoie jamais toute la page : c'est plus rapide et l'écran ne clignote pas.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change les couleurs des trois nombres (cherche `#f97316` dans la page)
+- Passe la mise à jour de 2 secondes à 1 seconde (`setInterval(lire, 2000)`)
+- Ajoute une quatrième carte avec la température de la sonde DS18B20 de la manip 1
+- Connecte deux téléphones en même temps : est-ce que les deux se mettent à jour ?
+
+</ToiDeJouer>
+
+<Piege titre="La page ne s'ouvre pas" niveau="attention">
+
+Le téléphone quitte parfois tout seul le réseau de la carte, parce qu'il « n'a pas Internet ». S'il te le propose, réponds **« Rester connecté »**. Vérifie aussi que tu tapes bien `192.168.4.1` dans la barre d'adresse, et pas dans une recherche Google.
+
+</Piege>
 
 ---
 
