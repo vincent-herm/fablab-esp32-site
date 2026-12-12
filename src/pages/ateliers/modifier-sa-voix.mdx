@@ -102,9 +102,18 @@ La carte a besoin d'un fichier en plus de tes programmes : `son.py`, le **pilote
 2. Dans Thonny : **Affichage → Fichiers**, clic droit sur `son.py` → **Téléverser vers /**.
 3. Il apparaît dans la partie basse du panneau, celle de la carte.
 
-<Piege titre="« ImportError: no module named son »">
+<Piege titre="Si Thonny affiche « ImportError: no module named son »" niveau="attention">
 
-Le fichier est resté sur ton ordinateur. Vérifie qu'il apparaît dans la **partie basse** du panneau des fichiers (celle de la carte), sinon recommence le téléversement.
+**Quand ?** Au lancement de ta première manip, si l'étape 2 a été oubliée.
+
+**Pourquoi ?** Ton programme ne tourne pas sur l'ordinateur, il tourne **sur la carte**. La ligne `import son` cherche le fichier dans la mémoire de la carte. Le panneau des fichiers de Thonny montre les deux endroits :
+
+- **partie haute** = ton ordinateur : le fichier y arrive quand tu le télécharges ;
+- **partie basse** = la carte : il doit y être pour que `import` le trouve.
+
+Message à traduire par : « je n'ai aucun fichier qui s'appelle son dans ma mémoire ».
+
+**Que faire ?** Clic droit sur `son.py` dans la partie haute → **Téléverser vers /**, puis relance. S'il est déjà en bas, regarde son nom : il doit s'appeler exactement `son.py` (pas `son (1).py` ni `son.py.txt`, ce que fait parfois le navigateur).
 
 </Piege>
 

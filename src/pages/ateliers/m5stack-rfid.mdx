@@ -103,9 +103,18 @@ Le M5Stack a besoin de quelques fichiers en plus de tes programmes : ce sont des
 2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
 3. Ils apparaissent dans la partie basse du panneau, celle du M5Stack.
 
-<Piege titre="« ImportError: no module named ili9342 »">
+<Piege titre="Si Thonny affiche « ImportError: no module named ili9342 »" niveau="attention">
 
-Le fichier est resté sur ton ordinateur. Vérifie qu'il apparaît dans la **partie basse** du panneau des fichiers (celle du M5Stack), sinon recommence le téléversement.
+**Quand ?** Au lancement de ta première manip, si l'étape 2 a été oubliée.
+
+**Pourquoi ?** Ton programme ne tourne pas sur l'ordinateur, il tourne **sur le M5Stack**. La ligne `import ili9342` cherche le fichier dans la mémoire de le M5Stack. Le panneau des fichiers de Thonny montre les deux endroits :
+
+- **partie haute** = ton ordinateur : le fichier y arrive quand tu le télécharges ;
+- **partie basse** = le M5Stack : il doit y être pour que `import` le trouve.
+
+Message à traduire par : « je n'ai aucun fichier qui s'appelle ili9342 dans ma mémoire ».
+
+**Que faire ?** Clic droit sur `ili9342.py` dans la partie haute → **Téléverser vers /**, puis relance. S'il est déjà en bas, regarde son nom : il doit s'appeler exactement `ili9342.py` (pas `ili9342 (1).py` ni `ili9342.py.txt`, ce que fait parfois le navigateur).
 
 </Piege>
 
