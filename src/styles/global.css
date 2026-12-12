@@ -70,6 +70,13 @@ pre {
 .mdx-content ul { list-style-type: disc; }
 .mdx-content ol { list-style-type: decimal; }
 .mdx-content li { margin-bottom: 0.25rem; color: oklch(var(--bc) / 0.75); }
+.mdx-content a:not([class]) {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.mdx-content a:not([class]):hover { opacity: 0.8; }
 .mdx-content hr {
   border: none;
   border-top: 1px solid oklch(50% 0 0 / 0.12);

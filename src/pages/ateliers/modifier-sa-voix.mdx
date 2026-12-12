@@ -58,7 +58,7 @@ import { siteUrl } from '../../utils/url';
 
 Sept petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, tu écoutes, puis tu le modifies.
 
-L'atelier commence et finit par une démonstration : la même carte, programmée en langage C, qui **change ta voix en direct**, demi-ton par demi-ton, réglée depuis un téléphone. À la fin, tu comprendras pourquoi MicroPython ne sait pas le faire et ce que fait le C de plus.
+Tu installes toi-même le pilote et chacun de tes programmes depuis cette page. L'atelier se termine par une **démonstration de l'animateur** : la même carte, programmée en langage C, qui **change ta voix en direct**, demi-ton par demi-ton, réglée depuis un téléphone. Tu comprendras alors pourquoi MicroPython ne sait pas le faire et ce que fait le C de plus.
 
 ---
 
@@ -73,7 +73,7 @@ L'atelier commence et finit par une démonstration : la même carte, programmée
       <tr><td class="font-medium">ESP32 Audio Kit V2.2 (AI-Thinker)</td><td>1 par binôme</td><td class="text-base-content/60">ESP32 + puce audio AC101 + micro + prise casque, déjà câblés</td></tr>
       <tr><td class="font-medium">Casque ou écouteurs (jack 3,5 mm)</td><td>1 par binôme</td><td class="text-base-content/60">Dans la prise marquée EARPHONES</td></tr>
       <tr><td class="font-medium">Câble micro-USB</td><td>1</td><td class="text-base-content/60">De données, dans le port marqué UART</td></tr>
-      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython déjà installé sur la carte</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython 1.29, version SPIRAM, installé par l'animateur</td></tr>
     </tbody>
   </table>
 </div>
@@ -291,9 +291,11 @@ Un écho, c'est le son qui revient un peu plus tard et un peu moins fort. Pour c
 
 ---
 
-## Et le temps réel ?
+## Pour finir : la démonstration en C
 
-Toutes tes manips **enregistrent d'abord, puis transforment** : tu parles, tu attends, tu écoutes. Le modificateur de voix de la démonstration fait tout en même temps : il écoute, calcule et joue, par blocs de 6 millisecondes, sans jamais prendre de retard.
+L'animateur branche une deuxième carte, programmée en C : connecte ton téléphone à son Wi-Fi **Modif-Voix** (mot de passe `modifvoix`), ouvre `192.168.4.1`, et parle dans le micro de la carte, casque sur les oreilles.
+
+Toutes tes manips **enregistrent d'abord, puis transforment** : tu parles, tu attends, tu écoutes. Le modificateur de voix, lui, fait tout en même temps : il écoute, calcule et joue, par blocs de 6 millisecondes, sans jamais prendre de retard.
 
 <Prediction question="La manip 5 met plusieurs secondes à traiter 3 secondes de voix. Pourrait-elle tourner en direct ?">
 
