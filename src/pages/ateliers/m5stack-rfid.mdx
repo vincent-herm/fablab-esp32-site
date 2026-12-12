@@ -56,7 +56,7 @@ import { siteUrl } from '../../utils/url';
 
 ## Ce que tu vas créer
 
-Six petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
+Sept petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
 
 Le but n'est pas de tout écrire toi-même, mais de **comprendre ce que fait le code** et de savoir quoi faire quand il ne marche pas.
 
@@ -72,6 +72,7 @@ Le but n'est pas de tout écrire toi-même, mais de **comprendre ce que fait le 
     <tbody>
       <tr><td class="font-medium">M5Stack Core (Basic)</td><td>1</td><td class="text-base-content/60">ESP32 + écran 320 × 240 + 3 boutons, dans un boîtier</td></tr>
       <tr><td class="font-medium">Lecteur RFID Grove (M5Stack)</td><td>1</td><td class="text-base-content/60">Se branche sur le connecteur Grove rouge, sur le côté</td></tr>
+      <tr><td class="font-medium">Sonde de température DS18B20 + adaptateur DFRobot</td><td>1</td><td class="text-base-content/60">Manip 6 seulement : 3 fils (+, −, D), résistance déjà sur l'adaptateur</td></tr>
       <tr><td class="font-medium">Badges ou cartes RFID</td><td>2</td><td class="text-base-content/60">Type MIFARE 13,56 MHz</td></tr>
       <tr><td class="font-medium">Câble USB-C</td><td>1</td><td class="text-base-content/60">De données, branché directement sur l'ordinateur</td></tr>
       <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython déjà installé sur le M5Stack</td></tr>
@@ -81,12 +82,13 @@ Le but n'est pas de tout écrire toi-même, mais de **comprendre ce que fait le 
 
 ## Connexions
 
-**Une seule** : le câble du lecteur RFID dans le connecteur Grove rouge (port A). Pour information :
+Le câble du lecteur RFID dans le connecteur Grove rouge (port A). Pour la manip 6 seulement, la sonde de température sur l'adaptateur DFRobot : **+ → 3V3**, **− → GND**, **D → G26** (connecteurs en haut du boîtier). Pour information :
 
 <div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
   <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">broches internes</div>
   <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`Boutons : A → GPIO39   B → GPIO38   C → GPIO37   (0 = appuyé)
 Grove A : SDA → GPIO21   SCL → GPIO22   (bus I2C, lecteur en 0x28)
+Sonde   : D → GPIO26   (bus 1-Wire, manip 6)
 Écran   : SCK → GPIO18   MOSI → GPIO23  CS → GPIO14  DC → GPIO27`}</code></pre>
 </div>
 
@@ -99,7 +101,7 @@ Le M5Stack a besoin de quelques fichiers en plus de tes programmes : ce sont des
 1. Télécharge-les sur GitHub (bouton « Download raw file ») :
    - [ili9342.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/ili9342.py) — l'écran
    - [mfrc522.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/rc522-rfid/mfrc522.py) et [mfrc522_i2c.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/m5stack/mfrc522_i2c.py) — le lecteur RFID
-   - [grafcet_complet.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/avance/grafcet/grafcet_complet.py) — le moteur GRAFCET (manips 6 et 7)
+   - [grafcet_complet.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/avance/grafcet/grafcet_complet.py) — le moteur GRAFCET (manips 7 et 8)
 2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
 3. Ils apparaissent dans la partie basse du panneau, celle du M5Stack.
 
@@ -183,7 +185,7 @@ A ajoute 1, C enlève 1, B remet à zéro. Cette fois, on compte **un seul appui
 
 <Prediction question="À quoi servent les variables avant_a, avant_b et avant_c ?">
 
-**À se souvenir de l'état du bouton au tour précédent.** On ne compte que quand le bouton **passe** de 1 (relâché) à 0 (appuyé) : c'est un **front**. Garder le doigt appuyé ne compte donc qu'une fois. Les automates industriels utilisent exactement la même idée, et tu la retrouveras dans le GRAFCET de la manip 6.
+**À se souvenir de l'état du bouton au tour précédent.** On ne compte que quand le bouton **passe** de 1 (relâché) à 0 (appuyé) : c'est un **front**. Garder le doigt appuyé ne compte donc qu'une fois. Les automates industriels utilisent exactement la même idée, et tu la retrouveras dans le GRAFCET de la manip 7.
 
 </Prediction>
 
@@ -253,7 +255,40 @@ Une serrure à badge : écran vert si le badge est dans la liste, rouge sinon.
 
 ---
 
-## Manip 6 — Un GRAFCET piloté par deux badges
+## Manip 6 — Un thermomètre d'ambiance
+
+Une sonde **DS18B20** mesure la température, le M5Stack l'affiche en grand, avec le minimum et le maximum depuis le démarrage. La couleur change selon la température : bleu en dessous de 18 °C, rouge au-dessus de 26 °C.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier12-m5stack-rfid/manip6_thermometre.py"
+  language="python"
+  title="manip6_thermometre.py"
+/>
+
+<Prediction question="Tu prends la sonde dans ta main. La température monte-t-elle d'un coup ?">
+
+**Non, elle monte doucement**, sur plusieurs dizaines de secondes : la sonde doit d'abord se réchauffer elle-même. Et l'écran ne change que toutes les 2 secondes, parce qu'une mesure prend déjà **750 millisecondes** : le DS18B20 calcule la température avec une précision de 1/16 de degré, et ça prend du temps.
+
+</Prediction>
+
+<Piege titre="L'écran affiche « Aucun capteur »">
+
+La carte ne trouve pas de sonde sur G26. Vérifie le fil **D** (souvent vert ou bleu) sur **G26**, et le **+** sur **3V3**. Si tu as une sonde sans adaptateur, il faut ajouter une résistance de 4,7 kΩ entre D et 3V3.
+
+</Piege>
+
+<ToiDeJouer>
+
+- Tiens la sonde dans ta main : combien de temps pour gagner 5 degrés ?
+- Change les seuils des couleurs pour ta pièce
+- Affiche « TROP CHAUD » en rouge au-dessus de 28 °C (indice : `ecran.texte_centre`)
+
+</ToiDeJouer>
+
+---
+
+## Manip 7 — Un GRAFCET piloté par deux badges
 
 Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. Ici, deux étapes : le badge 1 fait passer de l'étape 0 à l'étape 1, puis le badge 2 ramène à l'étape 0. Le programme utilise le <a href={siteUrl('/avance/grafcet/')}>moteur GRAFCET du fablab</a> et dessine le GRAFCET sur l'écran.
 
@@ -274,9 +309,9 @@ Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. I
 
 <GitHubCodeBlock
   repo="vincent-herm/fablab-esp32-ateliers"
-  file="atelier12-m5stack-rfid/manip6_grafcet_badges.py"
+  file="atelier12-m5stack-rfid/manip7_grafcet_badges.py"
   language="python"
-  title="manip6_grafcet_badges.py"
+  title="manip7_grafcet_badges.py"
 />
 
 <Prediction question="Tu es à l'étape 0 et tu présentes le badge 2. Que se passe-t-il ?">
@@ -295,7 +330,7 @@ Un **GRAFCET** décrit un automatisme étape par étape, comme dans une usine. I
 
 ---
 
-## Bonus — Manip 7 : un GRAFCET à 6 étapes
+## Bonus — Manip 8 : un GRAFCET à 6 étapes
 
 Un petit jeu, **la course contre la montre** : appuie sur A, puis passe et retire un badge le plus de fois possible en 10 secondes. N'importe quel badge fonctionne. Derrière le jeu, un GRAFCET qui réunit presque tout : **divergence ET** (deux branches en même temps), une **boucle** dans une branche pendant que l'autre avance, une **divergence OU** et une **convergence ET**.
 
@@ -325,9 +360,9 @@ Un petit jeu, **la course contre la montre** : appuie sur A, puis passe et retir
 
 <GitHubCodeBlock
   repo="vincent-herm/fablab-esp32-ateliers"
-  file="atelier12-m5stack-rfid/manip7_grafcet_course.py"
+  file="atelier12-m5stack-rfid/manip8_grafcet_course.py"
   language="python"
-  title="manip7_grafcet_course.py"
+  title="manip8_grafcet_course.py"
 />
 
 <Prediction question="Pendant que tu passes ton badge (boucle 1 → 2 → 1), le chrono avance-t-il ?">
@@ -346,9 +381,9 @@ Un petit jeu, **la course contre la montre** : appuie sur A, puis passe et retir
 
 Le programme dessine tout le GRAFCET **une seule fois**, au démarrage. Ensuite, il ne redessine **que ce qui change** : une case d'étape, le score, le chrono. Redessiner tout l'écran à chaque cycle prendrait trop de temps, et l'écran clignoterait.
 
-<Prediction question="Dans la manip 6, la boucle dessine elle-même : le cycle qui dessine dure environ 110 ms au lieu de 50. Le moteur, lui, compte 50 ms par cycle pour ses temporisations. Si la manip 7 faisait pareil, que deviendrait le chrono de 10 secondes ?">
+<Prediction question="Dans la manip 7, la boucle dessine elle-même : le cycle qui dessine dure environ 110 ms au lieu de 50. Le moteur, lui, compte 50 ms par cycle pour ses temporisations. Si la manip 7 faisait pareil, que deviendrait le chrono de 10 secondes ?">
 
-**Il durerait plus longtemps que 10 vraies secondes**, car chaque cycle qui dessine compterait 50 ms alors qu'il en dure 110. Et le chrono se redessine chaque seconde ! Dans la manip 6, ce n'est pas grave : il n'y a aucune temporisation. Dans la manip 7, le dessin doit donc tourner **à part**.
+**Il durerait plus longtemps que 10 vraies secondes**, car chaque cycle qui dessine compterait 50 ms alors qu'il en dure 110. Et le chrono se redessine chaque seconde ! Dans la manip 7, ce n'est pas grave : il n'y a aucune temporisation. Dans la manip 7, le dessin doit donc tourner **à part**.
 
 </Prediction>
 
