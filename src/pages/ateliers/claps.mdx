@@ -1,0 +1,274 @@
+---
+title: 'Claps : piloter en tapant dans ses mains'
+description: "Un capteur de son et l'ESP32 : compte les claps, allume une LED d'un clap, puis d'un double clap, et ouvre une serrure avec un code secret frappé dans les mains."
+level: 'debutant'
+duration: '1h30'
+tags: ['ESP32', 'Son', 'Capteur', 'Anti-rebond', 'Temps']
+---
+
+import Layout from '../../layouts/Layout.astro';
+import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
+import ToiDeJouer from '../../components/ToiDeJouer.astro';
+import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import { siteUrl } from '../../utils/url';
+
+<Layout title="Atelier 14 — Claps : piloter en tapant dans ses mains" description="Un capteur de son sur un ESP32 avec MicroPython : compter les claps, interrupteur à claps, double clap et code secret.">
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/ateliers/')} class="hover:text-base-content transition-colors">Ateliers</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">Claps</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="font-mono text-primary/60 text-sm font-bold bg-primary/10 px-3 py-1 rounded-lg">ATELIER 14</span>
+      <DifficultyBadge level="debutant" />
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">Claps : piloter en tapant dans ses mains</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-8">
+      Un petit capteur de son, la LED de l'ESP32, et tes mains. Tu vas compter les claps, allumer une lumière d'un clap, puis seulement d'un double clap, et enfin ouvrir une serrure avec un code secret frappé dans les mains. Trois fils à brancher, aucune bibliothèque à installer.
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2 text-sm text-base-content/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        1h30
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {['ESP32', 'Son', 'Capteur', 'Anti-rebond', 'Temps'].map(tag => (
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## Ce que tu vas créer
+
+Quatre petits programmes, du plus simple au plus malin. Chaque programme est **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, tu tapes dans tes mains, puis tu le modifies.
+
+Chaque fichier contient aussi un bloc **« POUR L'IA QUI LIT CE CODE »** : si tu demandes à une IA de faire évoluer ton programme, colle-lui le fichier entier, elle saura quelle carte et quel capteur tu utilises.
+
+---
+
+## Matériel nécessaire
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-medium">ESP32 (carte classique)</td><td>1</td><td class="text-base-content/60">Avec sa LED bleue intégrée sur GPIO2</td></tr>
+      <tr><td class="font-medium">Capteur de son à sortie numérique</td><td>1</td><td class="text-base-content/60">Micro + comparateur LM393, broches OUT, +, G</td></tr>
+      <tr><td class="font-medium">Fils femelle-femelle</td><td>3</td><td class="text-base-content/60"></td></tr>
+      <tr><td class="font-medium">Petit tournevis plat</td><td>1</td><td class="text-base-content/60">Pour régler la sensibilité du capteur</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython installé sur l'ESP32</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Connexions
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">capteur → ESP32</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`+    →  3V3
+G    →  GND
+OUT  →  GPIO34   (au repos : 1, quand il y a du son : 0)`}</code></pre>
+</div>
+
+## Régler le capteur (une fois)
+
+Le capteur a **deux LED** : l'une s'allume dès qu'il est alimenté, l'autre quand il « entend » un son plus fort que son **seuil**. Le seuil se règle avec la vis du petit bloc bleu.
+
+1. Branche l'ESP32 : le capteur est alimenté.
+2. Tourne la vis jusqu'à ce que la **deuxième LED s'éteigne** dans le silence.
+3. Reviens doucement en arrière jusqu'à ce qu'elle **clignote quand tu claques des mains**.
+
+<Piege titre="La vis tourne dans le vide" niveau="attention">
+
+C'est un potentiomètre **multitour** : il faut jusqu'à **25 tours** pour aller d'un bout à l'autre, et en butée il patine au lieu de bloquer. Continue de tourner, dans un sens puis dans l'autre : la LED finit par changer.
+
+</Piege>
+
+---
+
+## Manip 1 — Compter les claps
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier14-claps/manip1_compteur.py"
+  language="python"
+  title="manip1_compteur.py"
+/>
+
+<Prediction question="Que se passe-t-il si tu remplaces ANTI_REBOND = 150 par ANTI_REBOND = 0 ?">
+
+**Un seul clap est compté plusieurs fois**, parfois des dizaines. Un clap ne fait pas passer la sortie à 0 une seule fois : pendant environ 40 millisecondes, elle **hésite** entre 0 et 1, très vite. L'anti-rebond compte le premier 0, puis ignore le capteur le temps que la rafale soit passée. Les boutons font la même chose : c'est un problème qu'on retrouve partout en électronique.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Essaie `ANTI_REBOND` à 50, puis à 500 : tape deux claps très rapides à chaque fois
+- Fais allumer la LED seulement tous les 5 claps (indice : `compteur % 5 == 0`)
+- Affiche « Bravo ! » quand le compteur atteint 10
+
+</ToiDeJouer>
+
+---
+
+## Manip 2 — Un clap allume, un clap éteint
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier14-claps/manip2_interrupteur.py"
+  language="python"
+  title="manip2_interrupteur.py"
+/>
+
+<Prediction question="Que fait la ligne allumee = not allumee ?">
+
+**Elle inverse l'état** : `True` devient `False` et `False` devient `True`. La LED retient donc où elle en est, et chaque clap la fait basculer. C'est un **interrupteur à bascule**, comme celui de ta chambre, mais commandé par le son.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Claque des mains, puis tousse, puis pose un verre sur la table : qu'est-ce qui déclenche la LED ?
+- Remplace la LED de la carte par une LED branchée sur une autre broche (avec sa résistance)
+- Fais clignoter la LED 3 fois au lieu de l'allumer fixe
+
+</ToiDeJouer>
+
+---
+
+## Manip 3 — Le double clap
+
+À la manip 2, n'importe quel bruit allume la LED. Ici, il faut **deux claps rapprochés** : un bruit isolé ne fait plus rien.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier14-claps/manip3_double_clap.py"
+  language="python"
+  title="manip3_double_clap.py"
+/>
+
+<Prediction question="À quoi sert la variable dernier_clap ?">
+
+**À se souvenir de l'heure du clap précédent.** Quand un nouveau clap arrive, on calcule l'écart avec `time.ticks_diff()`. S'il est plus court que `ECART_MAX`, c'est un double clap. Sinon, ce clap devient le « premier » et on attend le suivant. C'est la même idée que la mémoire du bouton à l'atelier M5Stack : un programme a souvent besoin de se souvenir de ce qui vient de se passer.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change `ECART_MAX` à 300, puis à 1000 : est-ce plus facile ? plus fiable ?
+- Fais un **triple** clap pour allumer
+- Affiche dans le Shell l'écart de tes doubles claps : qui est le plus rapide ?
+
+</ToiDeJouer>
+
+---
+
+## Manip 4 — Le code secret
+
+Le code : **clap… (pause)… clap-clap**. Un écart long, puis un écart court. Code bon : la LED s'allume 3 secondes, la porte est ouverte. Code faux : rien ne se passe.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier14-claps/manip4_code_secret.py"
+  language="python"
+  title="manip4_code_secret.py"
+/>
+
+<Prediction question="Tu frappes le code très lentement, puis très vite. Est-ce que ça marche les deux fois ?">
+
+**Oui.** Le programme ne regarde pas la durée des écarts mais leur **rapport** : un écart est « long » s'il dure au moins 1,5 fois le plus court. Lent ou rapide, « clap… clap-clap » garde la même forme. C'est comme reconnaître une chanson qu'on chante plus vite : c'est le rythme qui compte, pas le tempo.
+
+</Prediction>
+
+<Prediction question="Tu ne frappes que 2 coups, puis tu t'arrêtes. Comment la carte sait-elle que tu as fini ?">
+
+**Elle attend un silence.** Après le dernier clap, si plus rien n'arrive pendant 2 fois ton plus long écart, elle considère que tu as fini et elle juge. Avec les 3 coups du code, elle n'attend pas : elle sait qu'elle a assez de coups. Les assistants vocaux ont exactement le même problème : deviner quand tu as fini de parler.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Invente ton propre code : `CODE = ["court", "court", "long"]` (4 coups)
+- Compte les essais ratés : après 3 échecs, la serrure se bloque 10 secondes
+- Ajoute un buzzer qui fait « bip » quand la porte s'ouvre
+
+</ToiDeJouer>
+
+---
+
+## Quand ça ne marche pas
+
+<Piege titre="Rien ne se passe quand je claque des mains">
+
+Regarde d'abord la deuxième LED du capteur : si elle ne clignote pas aux claps, c'est le **réglage de la vis** (voir plus haut), pas le programme. Si elle clignote mais que le Shell n'affiche rien, vérifie que le fil **OUT** est bien sur **GPIO34**.
+
+</Piege>
+
+<Piege titre="La LED s'allume toute seule, sans bruit">
+
+Le seuil est trop bas : le capteur « entend » le bruit de fond. Tourne la vis pour le rendre moins sensible.
+
+</Piege>
+
+<Piege titre="« ValueError: pin can only be input »">
+
+GPIO34 est une **entrée seule** : on ne peut pas s'en servir en sortie (`Pin.OUT`), par exemple pour une LED. Prends une autre broche, comme GPIO2 ou GPIO25. Autre piège sur cette broche : `Pin.PULL_UP` est accepté sans erreur, mais il ne fait rien, car GPIO34 n'a pas de résistance de tirage interne. Si une IA te l'a ajouté, ce n'est pas grave, mais ça ne sert à rien.
+
+</Piege>
+
+### Si tu demandes de l'aide à une IA
+
+Une IA de discussion ne voit pas ta carte : c'est toi qui fais le lien.
+
+1. **Colle le fichier entier**, avec son bloc « POUR L'IA QUI LIT CE CODE » : il décrit la carte, le capteur et les pièges.
+2. **Demande une seule évolution à la fois** : « ajoute un buzzer qui bipe quand le code est bon », puis teste, puis la suivante.
+3. **Recolle l'erreur exacte**, avec la dernière ligne et le numéro de ligne.
+4. **Demande-toi si c'est le matériel ou le programme** : une vis mal réglée, ce n'est pas le code.
+
+---
+
+## Pour aller plus loin
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+  {[
+    { title: 'Réflexomètre', desc: 'La LED s\'allume au hasard : clape le plus vite possible, la carte affiche ton temps en millisecondes.' },
+    { title: 'Jeu du perroquet', desc: 'La carte fait clignoter un rythme, tu dois le reproduire en claps.' },
+    { title: 'Guirlande qui danse', desc: 'Chaque clap change la couleur d\'un bandeau NeoPixel (atelier 01).' },
+  ].map(card => (
+    <div class="rounded-xl border border-base-200/80 bg-base-200/30 p-5">
+      <h4 class="font-semibold text-sm mb-2">{card.title}</h4>
+      <p class="text-xs text-base-content/60">{card.desc}</p>
+    </div>
+  ))}
+</div>
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
+  <a href={siteUrl('/ateliers/modifier-sa-voix/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">Modifier sa voix</div></div>
+  </a>
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40 cursor-not-allowed">
+    <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
+  </div>
+</div>
+
+</div>
+</Layout>
