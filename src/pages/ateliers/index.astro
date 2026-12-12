@@ -34,11 +34,11 @@ const ateliers = [
   {
     numero: 3,
     title: 'Station météo',
-    description: 'Mesure la température avec un DS18B20 et affiche les données sur un écran OLED SSD1306.',
+    description: 'Un thermomètre avec une sonde DS18B20, puis une station météo BME280 (température, pression, humidité) sur écran OLED.',
     href: siteUrl('/ateliers/station-meteo/'),
     level: 'debutant' as const,
-    duration: '3h',
-    tags: ['ESP32', 'DS18B20', 'OLED', 'I2C', '1-Wire'],
+    duration: '1h30',
+    tags: ['ESP32', 'DS18B20', 'BME280', 'OLED', 'I2C'],
   },
   {
     numero: 4,

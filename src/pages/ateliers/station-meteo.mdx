@@ -1,19 +1,20 @@
 ---
 title: 'Station météo'
-description: "Mesure la température avec un capteur DS18B20 (1-Wire) et affiche les données sur un écran OLED SSD1306."
+description: "Deux capteurs, un écran OLED : un thermomètre avec une sonde DS18B20, puis une station météo qui affiche température, pression et humidité avec un BME280."
 level: 'debutant'
-duration: '3h'
-tags: ['ESP32', 'DS18B20', 'OLED', 'I2C', '1-Wire']
+duration: '1h30'
+tags: ['ESP32', 'DS18B20', 'BME280', 'OLED', 'I2C']
 ---
 
 import Layout from '../../layouts/Layout.astro';
 import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
 import ToiDeJouer from '../../components/ToiDeJouer.astro';
 import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
 import DifficultyBadge from '../../components/DifficultyBadge.astro';
 import { siteUrl } from '../../utils/url';
 
-<Layout title="Atelier 03 — Station météo" description="Mesure la température avec un capteur DS18B20 et affiche les données sur un écran OLED SSD1306.">
+<Layout title="Atelier 03 — Station météo" description="Atelier ESP32 MicroPython : thermomètre DS18B20 puis station météo BME280 (température, pression, humidité) sur écran OLED.">
 
 <div class="border-b border-base-200/60 bg-base-200/20">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -35,15 +36,15 @@ import { siteUrl } from '../../utils/url';
     </div>
     <h1 class="text-3xl sm:text-4xl font-black mb-4">Station météo</h1>
     <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-8">
-      Mesure la température avec un capteur DS18B20 (1-Wire) et affiche les données sur un écran OLED SSD1306. Un seul fil suffit pour lire le capteur !
+      Deux capteurs, un écran OLED : un thermomètre avec une sonde DS18B20, puis une station météo qui affiche température, pression et humidité avec un BME280. Un seul fil suffit pour lire le capteur !
     </p>
     <div class="flex flex-wrap gap-4">
       <div class="flex items-center gap-2 text-sm text-base-content/60">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        3h
+        1h30
       </div>
       <div class="flex flex-wrap gap-2">
-        {['ESP32', 'DS18B20', 'OLED', 'I2C', '1-Wire'].map(tag => (
+        {['ESP32', 'DS18B20', 'BME280', 'OLED', 'I2C'].map(tag => (
           <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
         ))}
       </div>
@@ -55,9 +56,12 @@ import { siteUrl } from '../../utils/url';
 
 ## Ce que tu vas créer
 
-Une station météo qui lit la température en temps réel et l'affiche sur un petit écran OLED. Le projet combine deux protocoles de communication différents :
-- Le protocole **1-Wire** pour lire le capteur DS18B20 (un seul fil de données)
-- Le protocole **I2C** pour piloter l'écran OLED (deux fils : SDA et SCL)
+Deux petits programmes, chacun **complet et déjà testé** : tu le copies dans Thonny, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
+
+1. **Un thermomètre** : une sonde DS18B20 mesure la température, l'écran l'affiche.
+2. **Une station météo** : un capteur BME280 mesure la température, la pression de l'air et l'humidité, l'écran affiche les trois.
+
+Chaque fichier contient aussi un bloc **« POUR L'IA QUI LIT CE CODE »** : si tu demandes à une IA de faire évoluer ton programme, colle-lui le fichier entier, elle saura quelle carte et quels composants tu utilises.
 
 ---
 
@@ -69,118 +73,146 @@ Une station météo qui lit la température en temps réel et l'affiche sur un p
       <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
     </thead>
     <tbody>
-      <tr><td class="font-medium">ESP32</td><td>1</td><td class="text-base-content/60">Fourni en atelier</td></tr>
-      <tr><td class="font-medium">Capteur DS18B20</td><td>1</td><td class="text-base-content/60">Version TO-92 ou module étanche</td></tr>
-      <tr><td class="font-medium">Résistance 4.7 kΩ</td><td>1</td><td class="text-base-content/60">Pull-up obligatoire sur le fil DATA</td></tr>
-      <tr><td class="font-medium">Écran OLED SSD1306 128x64</td><td>1</td><td class="text-base-content/60">Interface I2C (4 broches)</td></tr>
-      <tr><td class="font-medium">Câble micro-USB</td><td>1</td><td class="text-base-content/60">Fourni en atelier</td></tr>
+      <tr><td class="font-medium">ESP32 (carte classique)</td><td>1</td><td class="text-base-content/60">Fourni en atelier</td></tr>
+      <tr><td class="font-medium">Écran OLED SSD1306 128x64</td><td>1</td><td class="text-base-content/60">4 broches : VCC, GND, SCL, SDA</td></tr>
+      <tr><td class="font-medium">Sonde DS18B20</td><td>1</td><td class="text-base-content/60">Version étanche (câble) ou petit boîtier noir à 3 pattes</td></tr>
+      <tr><td class="font-medium">Résistance 4,7 kΩ</td><td>1</td><td class="text-base-content/60">Inutile si la sonde est sur un adaptateur (DFRobot) : elle y est déjà</td></tr>
+      <tr><td class="font-medium">Capteur BME280</td><td>1</td><td class="text-base-content/60">Petite carte violette, broches VCC, GND, SCL, SDA</td></tr>
+      <tr><td class="font-medium">Fils femelle-femelle</td><td>~10</td><td class="text-base-content/60">Ou une plaque d'essai</td></tr>
+      <tr><td class="font-medium">Ordinateur avec Thonny</td><td>1</td><td class="text-base-content/60">MicroPython installé sur l'ESP32</td></tr>
     </tbody>
   </table>
 </div>
 
 ## Connexions
 
-<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
-  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">câblage</div>
-  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`DS18B20 VCC  ──── ESP32 3.3V
-DS18B20 GND  ──── ESP32 GND
-DS18B20 DATA ──── ESP32 GPIO27  (+ résistance 4.7kΩ vers 3.3V)
+L'écran et le BME280 se branchent **sur les mêmes broches** : c'est le bus **I2C**, deux fils (SDA et SCL) que plusieurs composants se partagent. Chacun a son adresse, comme dans un immeuble : `0x3c` pour l'écran, `0x76` pour le BME280.
 
-OLED VCC  ──── ESP32 3.3V
-OLED GND  ──── ESP32 GND
-OLED SDA  ──── ESP32 GPIO21
-OLED SCL  ──── ESP32 GPIO22`}</code></pre>
+La sonde DS18B20, elle, utilise un autre bus, le **1-Wire** : un seul fil de données.
+
+<div class="rounded-xl overflow-hidden border border-base-200/60 bg-[#1a1b26] my-4">
+  <div class="px-4 py-2 border-b border-white/8 text-white/50 text-xs font-mono">câblage → ESP32</div>
+  <pre class="p-4 text-xs font-mono text-white/70 leading-relaxed"><code>{`Écran OLED et BME280 (les deux sur les mêmes broches) :
+  VCC  →  3V3
+  GND  →  GND
+  SDA  →  GPIO21
+  SCL  →  GPIO22
+
+Sonde DS18B20 :
+  rouge  (+)    →  3V3
+  noir   (-)    →  GND
+  jaune  (DATA) →  GPIO27
+  + résistance 4,7 kΩ entre DATA et 3V3 (sauf sur adaptateur)`}</code></pre>
 </div>
 
 ---
 
-## Le code
+## Installer les fichiers (une fois)
+
+Tes programmes ont besoin de deux **bibliothèques** : du code déjà écrit qui sait parler à l'écran et au BME280. La sonde DS18B20, elle, n'en a pas besoin : MicroPython sait déjà la lire.
+
+1. Télécharge-les sur GitHub (bouton « Download raw file ») :
+   - [ssd1306.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/cours-exemples/oled/ssd1306.py) — l'écran OLED
+   - [bme280.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/atelier3-station-meteo/bme280.py) — le capteur BME280 (manip 2)
+2. Dans Thonny : **Affichage → Fichiers**, clic droit sur chaque fichier → **Téléverser vers /**.
+3. Ils apparaissent dans la partie basse du panneau, celle de l'ESP32.
+
+<Piege titre="Si Thonny affiche « ImportError: no module named ssd1306 »" niveau="attention">
+
+**Quand ?** Au lancement de ta première manip, si l'étape 2 a été oubliée.
+
+**Pourquoi ?** Ton programme ne tourne pas sur l'ordinateur, il tourne **sur l'ESP32**. La ligne `import ssd1306` cherche le fichier dans la mémoire de l'ESP32. Le panneau des fichiers de Thonny montre les deux endroits :
+
+- **partie haute** = ton ordinateur : le fichier y arrive quand tu le télécharges ;
+- **partie basse** = l'ESP32 : il doit y être pour que `import` le trouve.
+
+**Que faire ?** Clic droit sur `ssd1306.py` dans la partie haute → **Téléverser vers /**, puis relance. S'il est déjà en bas, regarde son nom : il doit s'appeler exactement `ssd1306.py` (pas `ssd1306 (1).py`). Même chose pour `bme280.py` à la manip 2.
+
+</Piege>
+
+---
+
+## Manip 1 — Le thermomètre DS18B20
+
+Branche l'écran et la sonde DS18B20, puis lance le programme.
 
 <GitHubCodeBlock
   repo="vincent-herm/fablab-esp32-ateliers"
-  file="atelier3-station-meteo/main.py"
+  file="atelier3-station-meteo/manip1_ds18b20.py"
   language="python"
-  title="Station météo MicroPython — main.py"
+  title="manip1_ds18b20.py"
 />
 
-<Prediction question="Pourquoi ce `time.sleep_ms(750)` juste après `ds.convert_temp()` ?">
+<Prediction question="Pourquoi ce time.sleep_ms(750) juste après sonde.convert_temp() ?">
 
-Parce que le DS18B20 a besoin de **temps pour mesurer**.
-
-`convert_temp()` ne renvoie rien : il donne l'ordre au capteur de lancer une conversion. En résolution 12 bits, celle-ci prend jusqu'à 750 ms — c'est une caractéristique physique du composant, pas un choix du programme.
-
-Si on lit trop tôt, on récupère la valeur de la mesure **précédente**. D'où l'attente avant `read_temp()`.
+Parce que la sonde a besoin de **temps pour mesurer**. `convert_temp()` ne renvoie aucune température : il donne l'ordre à la sonde de lancer une mesure. Celle-ci prend jusqu'à 750 millisecondes, c'est une caractéristique du composant. Si on lit trop tôt avec `read_temp()`, on récupère l'ancienne mesure.
 
 </Prediction>
 
 <ToiDeJouer>
 
-- Prends le capteur dans ta main → observe la courbe monter en direct sur l'écran
-- Passe `HIST_MAX` de 64 à 128 pour un historique deux fois plus long
-- Affiche aussi la température en Fahrenheit : `temp * 1.8 + 32`
-- Ajoute une alerte : la LED du GPIO 2 s'allume si la température dépasse 25 °C
-- Le 1-Wire gère **plusieurs capteurs sur le même fil** : branches-en un deuxième et affiche les deux (`capteurs[0]` et `capteurs[1]`)
+- Serre la sonde dans ta main : en combien de secondes la température monte-t-elle de 5 degrés ?
+- Affiche aussi la température en Fahrenheit : `temperature * 1.8 + 32`
+- Allume la LED bleue de la carte (GPIO2) quand la température dépasse 25 °C
+- Le 1-Wire accepte **plusieurs sondes sur le même fil** : branches-en une deuxième et affiche `adresses[0]` et `adresses[1]`
 
 </ToiDeJouer>
 
+---
+
+## Manip 2 — La station météo BME280
+
+Ajoute le BME280 sur les mêmes broches que l'écran (la sonde DS18B20 peut rester branchée), puis lance le programme.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier3-station-meteo/manip2_bme280.py"
+  language="python"
+  title="manip2_bme280.py"
+/>
+
+<Prediction question="L'écran affiche environ 973 hPa, mais la météo annonce 1013 hPa. Le capteur se trompe ?">
+
+**Non, c'est la météo qui triche un peu.** Le BME280 mesure la vraie pression **là où il est**. Plus on monte, moins il y a d'air au-dessus de nous, et la pression baisse d'environ 1 hPa tous les 8 mètres. À quelques centaines de mètres d'altitude, comme en Sud-Ardèche, 970 hPa environ est normal. Les bulletins météo, eux, **ramènent toutes les mesures au niveau de la mer** pour pouvoir comparer les villes entre elles.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Souffle doucement sur le capteur : quelle valeur bouge le plus ?
+- Compare la température du BME280 avec celle de la sonde DS18B20 : qui réagit le plus vite à ta main ?
+- Monte le capteur d'un étage (avec un câble USB long) : de combien la pression baisse-t-elle ?
+- Affiche la pression « météo » : ajoute ton altitude en mètres divisée par 8 (`pression + altitude / 8`) et compare avec le bulletin
+
+</ToiDeJouer>
 
 ---
 
-## Comment ça marche
+## Quand ça ne marche pas
 
-### Lire le capteur DS18B20
+<Piege titre="L'écran affiche « Sonde absente ! »">
 
-Le protocole 1-Wire permet de connecter plusieurs capteurs sur un seul fil. MicroPython intègre une librairie dédiée :
+La carte ne trouve pas la DS18B20. Vérifie le fil jaune sur **GPIO27**, et la **résistance de 4,7 kΩ** entre ce fil et le 3V3 : sans elle, le bus 1-Wire ne fonctionne pas.
 
-```python
-import onewire, ds18x20
-from machine import Pin
+</Piege>
 
-# Initialiser le bus 1-Wire sur GPIO27
-ow = onewire.OneWire(Pin(27))
-ds = ds18x20.DS18X20(ow)
+<Piege titre="La température affichée vaut 85.0 °C">
 
-# Chercher les capteurs connectés
-roms = ds.scan()
+C'est la valeur que la sonde donne quand **la mesure a raté** : presque toujours la résistance de 4,7 kΩ absente ou mal enfoncée.
 
-# Lancer une mesure puis lire
-ds.convert_temp()
-time.sleep_ms(750)          # attendre la conversion (750ms max)
-temp = ds.read_temp(roms[0])
-print(f"Température : {temp:.1f} °C")
-```
+</Piege>
 
-### Afficher sur l'écran OLED
+<Piege titre="« OSError: BME280 introuvable en 0x76 ou 0x77 »">
 
-```python
-from machine import I2C
-import ssd1306
+L'ESP32 ne voit rien sur le bus I2C à cette adresse. Vérifie que **SDA va sur GPIO21 et SCL sur GPIO22** (les inverser est l'erreur la plus fréquente), et que le capteur est alimenté en 3V3.
 
-i2c = I2C(0, scl=Pin(22), sda=Pin(21))
-oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+</Piege>
 
-oled.fill(0)                         # effacer l'écran
-oled.text("Station meteo", 0, 0)
-oled.text(f"Temp: {temp:.1f} C", 0, 20)
-oled.show()                          # envoyer vers l'écran
-```
+<Piege titre="La ligne « Humi. » n'apparaît pas">
 
----
+Ton capteur est un **BMP280**, le petit frère du BME280 : il se ressemble beaucoup mais ne mesure pas l'humidité. Le programme le reconnaît et affiche seulement la température et la pression.
 
-## Pour aller plus loin
-
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
-  {[
-    { title: 'Ajouter humidité DHT22', desc: 'Branche un capteur DHT22 pour mesurer aussi le taux d\'humidité et l\'afficher sur l\'OLED.' },
-    { title: 'Alertes WiFi', desc: 'Envoie une notification sur ton téléphone quand la température dépasse un seuil.' },
-    { title: 'Plusieurs capteurs sur un fil', desc: 'Le protocole 1-Wire supporte plusieurs DS18B20 sur le même fil — mesure différentes pièces.' },
-  ].map(card => (
-    <div class="rounded-xl border border-base-200/80 bg-base-200/30 p-5">
-      <h4 class="font-semibold text-sm mb-2">{card.title}</h4>
-      <p class="text-xs text-base-content/60">{card.desc}</p>
-    </div>
-  ))}
-</div>
+</Piege>
 
 <div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
   <a href={siteUrl('/ateliers/epaper/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
