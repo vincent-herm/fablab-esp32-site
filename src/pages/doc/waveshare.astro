@@ -1,0 +1,617 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { siteUrl } from '../../utils/url';
+import catalogue from '../../data/waveshare-catalogue.json';
+
+// Relevé du 14/12/2026 sur waveshare.com (prix en dollars US, hors port, TVA et douane ;
+// « dès » = prix de la version la moins chère, le prix varie selon les options).
+// Photos © Waveshare.
+
+type Produit = {
+  id: string;
+  nom: string;
+  badge?: string;
+  prix: string;
+  etat: 'dispo' | 'rupture' | 'eol';
+  desc: string;
+  specs: { label: string; value: string }[];
+  fablab: string;
+};
+
+const fiche = (id: string) => `https://www.waveshare.com/${id}.htm`;
+
+const familles: { id: string; titre: string; intro: string; produits: Produit[] }[] = [
+  {
+    id: 'moyens',
+    titre: 'Écrans tactiles de 2,8 à 3,5″ — le cœur pour le fablab',
+    intro: "La taille idéale pour un poste élève : assez grand pour afficher des textes et des boutons à l'écran, assez petit pour rester bon marché. Chez Waveshare, la carte est nue (pas de boîtier) et l'écran est collé dessus.",
+    produits: [
+      {
+        id: 'esp32-touch-lcd-3.5',
+        nom: 'ESP32-Touch-LCD-3.5',
+        badge: 'Le plus complet sur ESP32 classique',
+        prix: 'dès 26,99 $',
+        etat: 'dispo',
+        desc: "Écran tactile de 3,5 pouces, son (codec, micro, haut-parleur), carte microSD et gestion de batterie, sur l'ESP32 classique — le même que nos 40 cartes d'atelier.",
+        specs: [
+          { label: 'Puce', value: 'ESP32 (LX6), 16 Mo Flash + 2 Mo PSRAM' },
+          { label: 'Écran', value: '3,5″ IPS 320×480, tactile capacitif (ST7796 en SPI + FT6336)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables + RESET' },
+          { label: 'Son', value: 'codec ES8311, micro, haut-parleur (connecteur)' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Autres', value: 'horloge RTC PCF85063, gestion d\'alim AXP2101, connecteur batterie 3,7 V' },
+          { label: 'Ports', value: 'I2C, UART, USB-C, broches GPIO' },
+        ],
+        fablab: "L'équivalent Waveshare du CoreS3-SE, en plus grand. Écran en SPI avec un contrôleur courant (ST7796) : le plus simple à piloter en MicroPython. Déjà présenté sur notre page des cartes.",
+      },
+      {
+        id: 'esp32-s3-touch-lcd-2.8',
+        nom: 'ESP32-S3-Touch-LCD-2.8',
+        badge: 'Le moins cher bien équipé',
+        prix: 'dès 19,99 $',
+        etat: 'dispo',
+        desc: "Écran de 2,8 pouces (tactile en option), haut-parleur fourni, carte microSD, centrale inertielle et horloge. 19,99 $ sans le tactile, 25,99 $ avec.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2,8″ 240×320, tactile capacitif en option' },
+          { label: 'Boutons', value: 'BOOT et RESET' },
+          { label: 'Son', value: 'haut-parleur intégré, pas de micro' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658 6 axes, horloge RTC' },
+          { label: 'Ports', value: 'UART, I2C, USB, broches GPIO, connecteur batterie' },
+        ],
+        fablab: "Le meilleur prix pour un poste « écran + son + SD ». Sans micro et avec seulement les boutons BOOT/RESET : on fera les boutons à l'écran (version tactile) ou avec des boutons câblés.",
+      },
+      {
+        id: 'esp32-s3-touch-lcd-3.5',
+        nom: 'ESP32-S3-Touch-LCD-3.5 / 3.5B',
+        prix: 'dès 25,99 $',
+        etat: 'dispo',
+        desc: "La version ESP32-S3 du 3,5 pouces : plus de mémoire, centrale inertielle, connecteur caméra. Le modèle B change de contrôleur d'écran (QSPI, plus rapide mais plus délicat à programmer).",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '3,5″ IPS 320×480 tactile — 3.5 : ST7796 (SPI) · 3.5B : AXS15231B (QSPI)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables + RESET' },
+          { label: 'Son', value: 'codec audio, micro, connecteur haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, horloge RTC PCF85063' },
+          { label: 'Caméra', value: 'connecteur (OV5640 5 Mpx en option)' },
+          { label: 'Ports', value: 'I2C, UART, USB-C, GPIO, connecteur batterie' },
+        ],
+        fablab: "Prendre la version 3.5 (sans B) pour MicroPython : son écran SPI se pilote comme celui de l'ESP32-Touch-LCD-3.5.",
+      },
+      {
+        id: 'esp32-c5-touch-lcd-3.5',
+        nom: 'ESP32-C5-Touch-LCD-3.5',
+        prix: 'dès 29,99 $',
+        etat: 'dispo',
+        desc: "Même écran de 3,5 pouces, sur la nouvelle puce ESP32-C5 : Wi-Fi 2,4 et 5 GHz, Zigbee et Thread. Ajoute un capteur de température et d'humidité.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-C5 (RISC-V 240 MHz), 32 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '3,5″ IPS 320×480, tactile (ST7796 + FT6336)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables + RESET' },
+          { label: 'Son', value: 'codec ES8311, ampli, micro, connecteur haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, RTC, température/humidité SHTC3' },
+          { label: 'Caméra', value: 'connecteur (BF3901 en option)' },
+        ],
+        fablab: "Intéressant pour la domotique (Zigbee/Thread), mais l'ESP32-C5 est très récent : le support MicroPython est moins mûr. Pas prioritaire.",
+      },
+      {
+        id: 'esp32-s3-touch-lcd-3.49',
+        nom: 'ESP32-S3-Touch-LCD-3.49',
+        prix: 'dès 29,99 $',
+        etat: 'dispo',
+        desc: "Un écran tout en longueur (172×640), deux micros avec annulation d'écho : pensé pour les assistants vocaux.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '3,49″ IPS 172×640 (bandeau), tactile (QSPI)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables + RESET' },
+          { label: 'Son', value: '2 micros (ES7210), connecteur haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, horloge RTC' },
+          { label: 'Batterie', value: 'connecteur ou support de pile 18650' },
+        ],
+        fablab: "Format original (affichage de type bandeau défilant), mais écran QSPI : plutôt Arduino que MicroPython.",
+      },
+    ],
+  },
+  {
+    id: 'grands',
+    titre: 'Grands écrans — 4,3 et 7 pouces',
+    intro: "Pour un tableau de bord, une interface de machine ou un poste de démonstration. Écrans en interface RGB : très fluides avec LVGL en Arduino/ESP-IDF, difficiles en MicroPython.",
+    produits: [
+      {
+        id: 'esp32-s3-touch-lcd-4.3c',
+        nom: 'ESP32-S3-Touch-LCD-4.3C',
+        prix: 'dès 39,99 $',
+        etat: 'dispo',
+        desc: "4,3 pouces 800×480 tactile avec module audio, et des entrées/sorties isolées par optocoupleurs : un vrai terminal d'automatisme.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '4,3″ 800×480, tactile 5 points' },
+          { label: 'Boutons', value: 'BOOT + RESET' },
+          { label: 'Son', value: 'codec ES8311 + ES7210, connecteur haut-parleur (micros avec le boîtier en option)' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Alimentation', value: '7 à 36 V, horloge RTC avec pile' },
+          { label: 'Ports', value: 'I2C, entrées/sorties numériques isolées' },
+        ],
+        fablab: "À garder en tête pour la formation automatisme (alimentation 24 V, E/S isolées) plutôt que pour les ateliers grand public.",
+      },
+      {
+        id: 'esp32-s3-touch-lcd-7',
+        nom: 'ESP32-S3-Touch-LCD-7',
+        prix: 'dès 31,99 $',
+        etat: 'dispo',
+        desc: "Le grand écran le moins cher : 7 pouces 800×480 tactile, avec bus CAN et RS485. Pas de son.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '7″ 800×480, tactile 5 points (version tactile)' },
+          { label: 'Boutons', value: 'BOOT + RESET' },
+          { label: 'Son', value: 'non' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Ports', value: 'CAN, RS485, I2C, USB' },
+        ],
+        fablab: "Bon écran d'accueil ou de démonstration pour le fablab (affichage des capteurs, planning).",
+      },
+    ],
+  },
+  {
+    id: 'petits',
+    titre: 'Petits écrans — montre, rond, bouton rotatif',
+    intro: "Des formats ludiques qui plaisent aux ados : montre connectée, cadran rond, molette. Tout est intégré, mais l'écran est petit.",
+    produits: [
+      {
+        id: 'esp32-s3-touch-lcd-1.83',
+        nom: 'ESP32-S3-Touch-LCD-1.83',
+        prix: 'dès 21,99 $',
+        etat: 'dispo',
+        desc: "Format montre (1,83 pouce) avec tout dedans : son, carte SD, centrale inertielle, horloge, batterie.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '1,83″ 240×284, tactile (ST7789P + CST816D)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables' },
+          { label: 'Son', value: 'codec audio, ampli, connecteur haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658 (podomètre), horloge RTC' },
+        ],
+        fablab: "Pour un atelier « je fabrique ma montre » : écran SPI facile en MicroPython.",
+      },
+      {
+        id: 'esp32-s3-touch-lcd-1.46b',
+        nom: 'ESP32-S3-Touch-LCD-1.46B',
+        prix: 'dès 24,99 $',
+        etat: 'dispo',
+        desc: "Cadran rond de 1,46 pouce en haute résolution, avec haut-parleur, micro et boutons de volume.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '1,46″ rond 412×412, tactile' },
+          { label: 'Boutons', value: 'PWR, BOOT et réglage de volume' },
+          { label: 'Son', value: 'haut-parleur, ampli, micro' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, horloge RTC' },
+        ],
+        fablab: "Joli pour une horloge parlante ou un réveil.",
+      },
+      {
+        id: 'esp32-s3-touch-amoled-2.06',
+        nom: 'ESP32-S3-Touch-AMOLED-2.06',
+        prix: 'dès 29,99 $',
+        etat: 'dispo',
+        desc: "Une vraie montre connectée à programmer : écran AMOLED, boîtier et bracelet fournis.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 32 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2,06″ AMOLED 410×502, tactile (QSPI)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables' },
+          { label: 'Son', value: 'codec audio' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, horloge RTC, batterie' },
+        ],
+        fablab: "Très motivant, mais écran AMOLED en QSPI : réservé à l'Arduino / ESP-IDF.",
+      },
+      {
+        id: 'esp32-s3-knob-touch-lcd-1.8',
+        nom: 'ESP32-S3-Knob-Touch-LCD-1.8',
+        prix: 'dès 44,99 $',
+        etat: 'dispo',
+        desc: "L'équivalent Waveshare du M5Stack Dial : un bouton rotatif en métal avec écran rond tactile, micro et prise casque.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3 + ESP32 (deux puces), 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '1,8″ rond 360×360, tactile' },
+          { label: 'Boutons', value: 'molette (encodeur) + bouton marche' },
+          { label: 'Son', value: 'codec audio, micro, prise jack 3,5 mm, vibreur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Autres', value: 'boîtier métal, batterie' },
+        ],
+        fablab: "Plus cher que le Dial M5Stack (34,90 $) ; à réserver à une démonstration.",
+      },
+    ],
+  },
+  {
+    id: 'lisibles',
+    titre: 'Lisibles sans rétroéclairage — RLCD et e-Paper',
+    intro: "Des écrans qu'on lit comme du papier, au soleil, et qui consomment très peu.",
+    produits: [
+      {
+        id: 'esp32-s3-rlcd-4.2',
+        nom: 'ESP32-S3-RLCD-4.2',
+        badge: 'Coup de cœur',
+        prix: 'dès 24,99 $',
+        etat: 'dispo',
+        desc: "Un écran réfléchissant de 4,2 pouces (sans rétroéclairage) qui se rafraîchit vite, contrairement à l'encre électronique. Deux micros, haut-parleur, capteur de température et d'humidité, support de pile 18650.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '4,2″ RLCD 300×400 monochrome réfléchissant, non tactile' },
+          { label: 'Boutons', value: 'KEY et BOOT programmables' },
+          { label: 'Son', value: 'codec audio, 2 micros, haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'température/humidité SHTC3, connecteur RTC' },
+          { label: 'Ports', value: '2 × 8 broches femelles au pas de 2,54 mm, USB, UART, I2C' },
+          { label: 'Batterie', value: 'support de pile 18650' },
+        ],
+        fablab: "Excellent pour une station météo ou un réveil : grand affichage lisible, son, et de vraies broches pour brancher des capteurs. Pilote d'écran à vérifier en MicroPython avant d'en acheter plusieurs.",
+      },
+      {
+        id: 'esp32-s3-epaper-1.54',
+        nom: 'ESP32-S3-ePaper-1.54',
+        prix: 'dès 15,99 $',
+        etat: 'dispo',
+        desc: "Petit écran à encre électronique de 1,54 pouce (tactile en option), avec codec audio, horloge et capteur de température et d'humidité.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 8 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '1,54″ e-Paper 200×200 (tactile en option)' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables' },
+          { label: 'Son', value: 'codec audio (capture et lecture)' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'RTC PCF85063, température/humidité SHTC3, batterie' },
+        ],
+        fablab: "Prolongement naturel de notre atelier 02 (e-paper), avec un capteur et le son en plus.",
+      },
+    ],
+  },
+  {
+    id: 'p4',
+    titre: 'Haut de gamme — ESP32-P4',
+    intro: "La puce la plus puissante d'Espressif (pas de Wi-Fi intégré : une seconde puce ESP32-C6 s'en charge). Pour la vidéo, la caméra et les interfaces lourdes.",
+    produits: [
+      {
+        id: 'esp32-p4-wifi6-touch-lcd-3.5',
+        nom: 'ESP32-P4-WIFI6-Touch-LCD-3.5',
+        prix: 'dès 39,99 $',
+        etat: 'dispo',
+        desc: "Écran tactile de 3,5 pouces, caméra 5 Mpx, son et carte SD sur ESP32-P4 avec Wi-Fi 6.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-P4 + ESP32-C6 (Wi-Fi 6), 32 Mo PSRAM' },
+          { label: 'Écran', value: '3,5″ IPS tactile' },
+          { label: 'Boutons', value: 'PWR et BOOT programmables + RESET' },
+          { label: 'Son', value: 'micro, ampli, connecteur haut-parleur 8 Ω 2 W' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Caméra', value: 'MIPI-CSI, OV5647 5 Mpx (selon version)' },
+        ],
+        fablab: "Pour un atelier vision (reconnaissance d'image). Le support MicroPython de l'ESP32-P4 est encore jeune.",
+      },
+    ],
+  },
+  {
+    id: 'sans-ecran',
+    titre: 'Pour apprendre le câblage, le son et la lumière',
+    intro: "Des cartes sans écran intégré (ou très simple), pour apprendre à brancher des composants.",
+    produits: [
+      {
+        id: 'esp32-xx-basic-kit',
+        nom: 'ESP32-S3-Zero Basic Kit',
+        badge: 'Kit éducatif',
+        prix: 'dès 13,99 $',
+        etat: 'dispo',
+        desc: "Le kit pédagogique de Waveshare : une petite carte ESP32-S3-Zero et de quoi faire une dizaine de montages, avec tutoriels Arduino et MicroPython.",
+        specs: [
+          { label: 'Carte', value: 'ESP32-S3-Zero (existe aussi en C6 et C3)' },
+          { label: 'Écran', value: 'module OLED 1,5″ (SSD1327, SPI/I2C)' },
+          { label: 'Boutons', value: 'boutons ronds de 3 couleurs' },
+          { label: 'Son', value: 'buzzer actif' },
+          { label: 'Composants', value: 'capteur de mouvement PIR, 8 LED RGB WS2812, potentiomètre, LED 5 mm, résistances' },
+          { label: 'Montage', value: 'plaque d\'essai 830 points, fils' },
+        ],
+        fablab: "L'équivalent de nos ateliers ESP32 actuels, en boîte. Bon point de départ si on veut un kit prêt par élève.",
+      },
+      {
+        id: 'esp32-s3-audio-board',
+        nom: 'ESP32-S3-AUDIO-Board',
+        prix: 'dès 15,99 $',
+        etat: 'dispo',
+        desc: "Une carte son : deux micros avec annulation d'écho, sortie haut-parleur, 7 LED RGB en cercle, boutons et carte SD.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: 'non (connecteur pour en ajouter un)' },
+          { label: 'Boutons', value: 'plusieurs boutons programmables + interrupteur batterie' },
+          { label: 'Son', value: 'codec audio, 2 micros, connecteur haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Autres', value: '7 LED RGB, horloge RTC, connecteur caméra' },
+        ],
+        fablab: "Pour un atelier « enceinte connectée » ou « assistant vocal ». Complète bien notre AudioKit.",
+      },
+      {
+        id: 'esp32-s3-lcd-2',
+        nom: 'ESP32-S3-LCD-2',
+        prix: 'dès 13,99 $',
+        etat: 'dispo',
+        desc: "Petit écran de 2 pouces non tactile, carte SD, centrale inertielle et 22 broches : un bon compromis pour câbler des capteurs et afficher.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2″ 240×320, non tactile (ST7789, SPI)' },
+          { label: 'Son', value: 'non' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU QMI8658, connecteur caméra' },
+          { label: 'Ports', value: '22 broches GPIO, connecteur batterie' },
+        ],
+        fablab: "Moins cher qu'une carte + un écran séparés, et pilote ST7789 courant en MicroPython.",
+      },
+      {
+        id: 'esp32-s3-matrix',
+        nom: 'ESP32-S3-Matrix',
+        prix: '8,99 $',
+        etat: 'dispo',
+        desc: "Une matrice de 8×8 LED RGB et une centrale inertielle sur une carte de 2 cm.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3' },
+          { label: 'Affichage', value: 'matrice 8×8 LED RGB' },
+          { label: 'Boutons', value: 'BOOT + RESET' },
+          { label: 'Capteurs', value: 'IMU QMI8658' },
+        ],
+        fablab: "Pour un atelier lumière : niveau à bulle, sablier, petits jeux. Même famille de LED que notre atelier NeoPixel.",
+      },
+    ],
+  },
+];
+
+const comparatif = familles.flatMap(f => f.produits);
+
+const nomsFamilles: Record<string, string> = {
+  tactile: 'Écran tactile (LCD et AMOLED)',
+  ecran: 'Écran non tactile',
+  epaper: 'e-Paper et RLCD',
+  p4: 'ESP32-P4 (haut de gamme)',
+  nue: 'Cartes nues (sans écran)',
+  industriel: 'Industriel : relais, RS485, Ethernet, CAN, 4G, LoRa',
+  autres: 'Son, caméra, matrices LED',
+};
+const ordre = ['tactile', 'ecran', 'epaper', 'p4', 'nue', 'industriel', 'autres'];
+const prixFr = (n: number | null) => n == null ? '?' : n.toFixed(2).replace('.', ',') + ' $';
+const total = catalogue.length;
+---
+
+<Layout
+  title="Waveshare — les cartes ESP32"
+  description="Toutes les cartes ESP32 de Waveshare (160) : écrans tactiles, AMOLED, e-Paper, ESP32-P4, kits. Écran, boutons, son, microSD, prix. Notre sélection pour le fablab."
+>
+  <section class="py-20 hero-pattern border-b border-base-200/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-emerald-400 text-sm font-mono font-medium mb-3">// doc / waveshare</p>
+        <h1 class="text-4xl sm:text-5xl font-black mb-5">Waveshare : les cartes ESP32</h1>
+        <p class="text-base-content/65 text-lg leading-relaxed">
+          Waveshare fabrique {total} cartes à base d'ESP32 : la plupart associent la puce à un écran (de 0,71 à 13,3 pouces), souvent avec le son, une carte microSD et une batterie. Voici notre sélection pour le fablab, puis le catalogue complet.
+        </p>
+        <p class="text-base-content/45 text-sm mt-4">
+          Relevé du 14 décembre 2026 sur waveshare.com : prix en dollars US, hors frais de port, TVA et droits de douane ; « dès » = la version la moins chère (le prix varie selon les options : tactile, batterie, boîtier…). Photos © Waveshare, reproduites pour présenter leurs produits.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sélection fablab -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Notre sélection pour le fablab</h2>
+      <p class="text-base-content/60 mb-8">Critères : écran, boutons, son, carte microSD, broches pour brancher des capteurs, facilité en MicroPython — au meilleur prix par poste élève.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { titre: 'ESP32-Touch-LCD-3.5', prix: 'dès 26,99 $', texte: "Écran tactile 3,5″, son + micro, microSD, sur l'ESP32 de nos ateliers. Écran SPI simple à piloter en MicroPython.", id: 'esp32-touch-lcd-3.5' },
+          { titre: 'ESP32-S3-Touch-LCD-2.8', prix: 'dès 19,99 $', texte: "Le moins cher avec écran, haut-parleur et microSD. Sans micro ; tactile en option (25,99 $).", id: 'esp32-s3-touch-lcd-2.8' },
+          { titre: 'ESP32-S3-Zero Basic Kit', prix: 'dès 13,99 $', texte: "Pour apprendre le câblage : carte, écran OLED, LED RGB, buzzer, capteur de mouvement, boutons, plaque d'essai.", id: 'esp32-xx-basic-kit' },
+        ].map((r, i) => (
+          <a href={`#${r.id}`} class="block rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 hover:bg-emerald-500/10 transition-colors">
+<img src={`/images/waveshare/${r.id}.jpg`} alt="" width="96" height="96" loading="lazy" class="w-24 h-24 object-contain rounded-xl bg-white p-1 mb-3" />
+            <div class="text-xs font-mono text-emerald-400 mb-2">choix {i + 1}</div>
+            <h3 class="text-lg font-black">{r.titre}</h3>
+            <div class="text-sm font-bold text-base-content/70 mb-3">{r.prix}</div>
+            <p class="text-sm text-base-content/65 leading-relaxed">{r.texte}</p>
+          </a>
+        ))}
+      </div>
+      <p class="text-sm text-base-content/50 mt-6">
+        Déjà au fablab : des Waveshare Touch LCD 1,28″, 1,69″, 2,1″ et 3,5″. Coup de cœur à tester : l'<a href="#esp32-s3-rlcd-4.2" class="text-emerald-400 hover:underline">ESP32-S3-RLCD-4.2</a> (grand écran lisible au soleil, son, broches, 24,99 $).
+      </p>
+    </div>
+  </section>
+
+  <!-- Waveshare ou M5Stack -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-6">Waveshare ou M5Stack ?</h2>
+      <div class="overflow-x-auto rounded-xl border border-base-200/80">
+        <table class="w-full text-sm">
+          <thead class="bg-base-200/40 text-left">
+            <tr><th class="p-3"></th><th class="p-3 font-bold">Waveshare</th><th class="p-3 font-bold"><a href={siteUrl('/doc/m5stack/')} class="hover:text-emerald-400">M5Stack</a></th></tr>
+          </thead>
+          <tbody>
+            {[
+              ['Présentation', 'carte nue, écran collé dessus (boîtier seulement pour les montres et la molette)', 'boîtier fini, prêt à manipuler'],
+              ['Boutons', 'en général PWR et BOOT programmables', '3 boutons (Basic, Fire) ou tactile (Core2, CoreS3)'],
+              ['Haut-parleur', 'souvent un connecteur (le haut-parleur est fourni ou non selon la carte)', 'intégré au boîtier'],
+              ['Brancher des capteurs', 'broches ou pastilles à souder', 'port Grove : un câble, sans soudure'],
+              ['Choix', '160 cartes, écrans de 0,71 à 13,3″', 'une vingtaine de contrôleurs'],
+              ['Prix à équipement égal', 'environ 30 % moins cher', 'plus cher, mais plus robuste'],
+            ].map(([k, w, m]) => (
+              <tr class="border-t border-base-200/60">
+                <td class="p-3 font-bold whitespace-nowrap">{k}</td>
+                <td class="p-3 text-base-content/70">{w}</td>
+                <td class="p-3 text-base-content/70">{m}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-base-content/55 mt-4 leading-relaxed">
+        <strong>En MicroPython</strong>, le type d'écran compte plus que la marque : les écrans <strong>SPI</strong> (contrôleurs ST7789, ST7796, ILI9341) se pilotent avec un petit fichier Python, comme dans nos ateliers. Les écrans <strong>QSPI</strong> (AXS15231B, AMOLED) et <strong>RGB</strong> (4,3″, 5″, 7″) sont faits pour l'Arduino / ESP-IDF avec la bibliothèque graphique LVGL.
+      </p>
+    </div>
+  </section>
+
+  <!-- Comparatif -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Comparatif de la sélection</h2>
+      <p class="text-base-content/60 mb-6 text-sm">Les {comparatif.length} cartes détaillées plus bas. Glisse le tableau sur téléphone.</p>
+      <div class="overflow-x-auto rounded-xl border border-base-200/80">
+        <table class="w-full text-sm">
+          <thead class="bg-base-200/40 text-left">
+            <tr>
+              <th class="p-3 font-bold">Modèle</th>
+              <th class="p-3 font-bold">Écran</th>
+              <th class="p-3 font-bold">Son</th>
+              <th class="p-3 font-bold">microSD</th>
+              <th class="p-3 font-bold whitespace-nowrap">Prix</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparatif.map(p => (
+              <tr class="border-t border-base-200/60">
+                <td class="p-3 font-bold whitespace-nowrap"><a href={`#${p.id}`} class="flex items-center gap-3 hover:text-emerald-400"><img src={`/images/waveshare/${p.id}.jpg`} alt="" width="48" height="48" loading="lazy" class="w-12 h-12 object-contain rounded-lg bg-white shrink-0" />{p.nom}</a></td>
+                <td class="p-3">{p.specs.find(s => s.label === 'Écran' || s.label === 'Affichage')?.value}</td>
+                <td class="p-3">{p.specs.find(s => s.label === 'Son')?.value ?? '—'}</td>
+                <td class="p-3">{p.specs.find(s => s.label === 'microSD')?.value ?? '—'}</td>
+                <td class="p-3 whitespace-nowrap">{p.prix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fiches -->
+  {familles.map(f => (
+    <section id={f.id} class="py-16 border-b border-base-200/60 scroll-mt-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-black mb-2">{f.titre}</h2>
+        <p class="text-base-content/60 mb-10 leading-relaxed">{f.intro}</p>
+        <div class="space-y-8">
+          {f.produits.map(p => (
+            <div id={p.id} class="rounded-2xl border border-base-200/80 bg-base-200/20 p-6 sm:p-8 scroll-mt-20">
+              <div class="flex items-start gap-5 flex-wrap sm:flex-nowrap mb-5">
+                <figure class="shrink-0">
+                  <img src={`/images/waveshare/${p.id}.jpg`} alt={`${p.nom} (photo Waveshare)`} width="128" height="128" loading="lazy" class="w-32 h-32 object-contain rounded-xl bg-white p-1" />
+                  <figcaption class="text-[10px] text-base-content/35 text-center mt-1">Photo © Waveshare</figcaption>
+                </figure>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-4 flex-wrap">
+                    <div>
+                      <h3 class="text-xl font-black">{p.nom}</h3>
+                      <div class="flex gap-2 flex-wrap mt-1">
+                        {p.badge && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">{p.badge}</span>}
+                        {p.etat === 'dispo' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400">Disponible</span>}
+                        {p.etat === 'rupture' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400">En rupture</span>}
+                        {p.etat === 'eol' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400">Arrêté (EOL)</span>}
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-2xl font-black whitespace-nowrap">{p.prix}</div>
+                      <div class="text-xs text-base-content/40">prix waveshare.com</div>
+                    </div>
+                  </div>
+                  <p class="text-base-content/70 mt-4 leading-relaxed">{p.desc}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="text-xs font-bold text-base-content/50 uppercase tracking-wider mb-3">Caractéristiques</h4>
+                  <ul class="space-y-2">
+                    {p.specs.map(s => (
+                      <li class="flex gap-2 text-sm">
+                        <span class="text-base-content/40 shrink-0 w-20">{s.label}</span>
+                        <span class="font-medium">{s.value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="rounded-xl bg-base-100/40 p-4">
+                  <h4 class="text-xs font-bold text-base-content/50 uppercase tracking-wider mb-2">Pour le fablab ?</h4>
+                  <p class="text-sm text-base-content/70 leading-relaxed">{p.fablab}</p>
+                  <a href={fiche(p.id)} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-3 text-xs text-teal-400 hover:text-teal-300 font-medium">
+                    Fiche officielle Waveshare →
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <!-- Catalogue complet -->
+  <section id="catalogue" class="py-16 border-b border-base-200/60 scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Le catalogue complet ({total} cartes)</h2>
+      <p class="text-base-content/60 mb-2 leading-relaxed">Toutes les cartes ESP32 vendues sur waveshare.com au 14/12/2026, rangées par famille. Touche une famille pour l'ouvrir ; chaque carte renvoie à sa fiche officielle.</p>
+      <p class="text-xs text-base-content/45 mb-8">Les repères 🔊 haut-parleur ou codec · 🎤 micro · 💾 microSD · 🔋 batterie ont été relevés automatiquement dans le texte des fiches Waveshare : vérifier sur la fiche avant d'acheter.</p>
+      <div class="space-y-4">
+        {ordre.map(fam => {
+          const items = catalogue.filter(c => c.famille === fam).sort((a, b) => (a.prix ?? 999) - (b.prix ?? 999));
+          return (
+            <details class="rounded-2xl border border-base-200/80 bg-base-200/20 group">
+              <summary class="cursor-pointer list-none p-5 flex items-center justify-between gap-4">
+                <span class="font-black">{nomsFamilles[fam]}</span>
+                <span class="text-sm text-base-content/50 whitespace-nowrap">{items.length} cartes <span class="inline-block transition-transform group-open:rotate-90">›</span></span>
+              </summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-5 pt-0">
+                {items.map(c => (
+                  <a href={c.url} target="_blank" rel="noopener" class="flex gap-3 rounded-xl border border-base-200/60 bg-base-100/50 p-3 hover:border-emerald-500/40 transition-colors">
+                    {c.mini
+                      ? <img src={`/images/waveshare/mini/${c.slug}.jpg`} alt="" width="64" height="64" loading="lazy" class="w-16 h-16 object-contain rounded-lg bg-white shrink-0" />
+                      : <div class="w-16 h-16 rounded-lg bg-base-200 shrink-0"></div>}
+                    <div class="min-w-0 text-xs">
+                      <div class="font-bold text-sm leading-tight truncate" title={c.nom}>{c.nom}</div>
+                      <div class="text-base-content/55 mt-0.5">{c.puce}{c.ecran && ` · ${c.ecran}`}{c.tactile && ' tactile'}</div>
+                      <div class="mt-1">{c.hp && '🔊 '}{c.micro && '🎤 '}{c.sd && '💾 '}{c.batt && '🔋'}</div>
+                      <div class="mt-1 flex items-center gap-2">
+                        <span class="font-bold">{c.prixMax && c.prixMax !== c.prix ? 'dès ' : ''}{prixFr(c.prix)}</span>
+                        {c.etat === 'rupture' && <span class="text-orange-400">rupture</span>}
+                        {c.etat === 'eol' && <span class="text-red-400">arrêtée</span>}
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </details>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Programmation -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-4">Comment on les programme</h2>
+      <ul class="space-y-3 text-base-content/70 leading-relaxed">
+        <li><strong>MicroPython avec Thonny</strong> — le firmware ESP32 ou ESP32-S3 standard fonctionne sur toutes ces cartes ; il faut ensuite un pilote pour l'écran (simple pour les écrans SPI, voir plus haut).</li>
+        <li><strong>Arduino IDE / ESP-IDF</strong> — Waveshare fournit pour chaque carte des exemples prêts (écran, tactile, son, SD) sur son wiki, souvent avec la bibliothèque graphique LVGL.</li>
+      </ul>
+      <p class="mt-6 text-sm text-base-content/55">Voir aussi : <a href={siteUrl('/doc/m5stack/')} class="text-emerald-400 hover:underline">la gamme M5Stack</a> · <a href={siteUrl('/doc/cartes/')} class="text-emerald-400 hover:underline">les autres cartes de développement</a> · <a href={siteUrl('/doc/thonny/')} class="text-emerald-400 hover:underline">guide Thonny</a>.</p>
+    </div>
+  </section>
+
+  <!-- Sources -->
+  <section class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-base-content/45 leading-relaxed">
+      <p class="font-bold mb-2">Sources (consultées le 14/12/2026)</p>
+      <ul class="space-y-1">
+        <li><a class="hover:underline" href="https://www.waveshare.com/catalogsearch/result/?q=esp32" target="_blank" rel="noopener">Catalogue Waveshare — recherche « ESP32 »</a> : prix, disponibilité et photos</li>
+        <li>Fiches produits waveshare.com (rubriques « Features » et « What's On Board ») pour les caractéristiques des cartes détaillées</li>
+      </ul>
+    </div>
+  </section>
+</Layout>

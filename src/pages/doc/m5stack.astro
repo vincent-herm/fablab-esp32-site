@@ -1,0 +1,566 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { siteUrl } from '../../utils/url';
+
+// Relevé du 14/12/2026 sur le catalogue officiel shop.m5stack.com (prix en dollars US,
+// hors port, TVA et douane ; disponibilité à cette date). Photos © M5Stack.
+
+type Produit = {
+  id: string;
+  nom: string;
+  badge?: string;
+  dejaLa?: boolean;
+  photo: string;
+  etat?: 'dispo' | 'rupture' | 'eol';
+  prix: string;
+  desc: string;
+  specs: { label: string; value: string }[];
+  fablab: string;
+  doc?: string;
+};
+
+const familles: { id: string; titre: string; intro: string; produits: Produit[] }[] = [
+  {
+    id: 'core',
+    titre: 'Série Core — les cubes de 5 cm',
+    intro: "Le format historique de M5Stack : un boîtier carré de 54 mm avec écran de 2 pouces, haut-parleur, lecteur microSD et batterie. C'est la gamme « tout intégré » : on peut faire un atelier complet sans rien câbler.",
+    produits: [
+      {
+        id: 'cores3',
+        photo: '/images/m5stack/cores3.jpg',
+        etat: 'dispo',
+        nom: 'CoreS3',
+        badge: 'Le plus complet',
+        prix: '59,90 $',
+        desc: "Le Core le plus récent et le mieux équipé : écran tactile, caméra, deux micros, haut-parleur, capteur de proximité et centrale inertielle.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2″ 320×240, tactile capacitif' },
+          { label: 'Boutons', value: 'aucun bouton physique (sauf marche/reset) : tout au doigt' },
+          { label: 'Son', value: 'HP 1 W + 2 micros' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'caméra 0,3 Mpx, IMU 6 axes + boussole, proximité/lumière' },
+          { label: 'Ports', value: '1 Grove + bus M5 (modules empilables)' },
+        ],
+        fablab: "À prendre si on veut des ateliers caméra (reconnaissance de couleur, QR code, photo). Sinon le CoreS3-SE fait la même chose pour moins cher.",
+        doc: 'https://docs.m5stack.com/en/core/CoreS3',
+      },
+      {
+        id: 'cores3-se',
+        photo: '/images/m5stack/cores3-se.jpg',
+        etat: 'dispo',
+        nom: 'CoreS3-SE',
+        badge: 'Meilleur rapport tout-intégré',
+        prix: '38,90 $',
+        desc: "Le CoreS3 allégé : on garde l'écran tactile, le son et la microSD, on retire la caméra, l'IMU et le capteur de proximité. Vendu sans la batterie du fond.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2″ 320×240 (ILI9342C), tactile capacitif' },
+          { label: 'Boutons', value: 'aucun bouton physique : tout au doigt' },
+          { label: 'Son', value: 'HP 1 W (AW88298) + 2 micros (ES7210)' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Autres', value: 'horloge temps réel BM8563, gestion d\'alim AXP2101' },
+          { label: 'Ports', value: '1 Grove + bus M5' },
+        ],
+        fablab: "Le meilleur compromis pour un kit élève : écran, son, carte SD et port Grove. Même contrôleur d'écran (ILI9342C) que le M5Stack de l'atelier 12 : nos programmes d'affichage se reprennent sans peine.",
+        doc: 'https://docs.m5stack.com/en/core/CoreS3-SE',
+      },
+      {
+        id: 'core2',
+        photo: '/images/m5stack/core2.jpg',
+        etat: 'dispo',
+        nom: 'Core2 v1.3',
+        dejaLa: true,
+        prix: '42,90 $',
+        desc: "L'écran tactile sur l'ESP32 classique, avec un vibreur et une batterie de 500 mAh. Trois « boutons » dessinés sous l'écran (zone tactile).",
+        specs: [
+          { label: 'Puce', value: 'ESP32 (D0WDQ6-V3), 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2″ 320×240, tactile capacitif' },
+          { label: 'Boutons', value: '3 boutons virtuels (zone tactile sous l\'écran)' },
+          { label: 'Son', value: 'HP + micro' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU BMI270, vibreur, horloge RTC' },
+          { label: 'Batterie', value: '500 mAh' },
+          { label: 'Ports', value: '1 Grove + bus M5' },
+        ],
+        fablab: "Déjà au fablab. Bonne carte, mais à prix proche le CoreS3-SE est plus récent (ESP32-S3).",
+        doc: 'https://docs.m5stack.com/en/core/Core2_v1.3',
+      },
+      {
+        id: 'basic',
+        photo: '/images/m5stack/basic.jpg',
+        etat: 'dispo',
+        nom: 'Basic v2.7',
+        badge: 'Vrais boutons',
+        prix: '39,90 $',
+        desc: "Le Core d'origine : écran non tactile mais trois vrais boutons physiques sous l'écran. Le plus simple à prendre en main.",
+        specs: [
+          { label: 'Puce', value: 'ESP32, 16 Mo Flash' },
+          { label: 'Écran', value: '2″ IPS 320×240, non tactile' },
+          { label: 'Boutons', value: '3 boutons physiques (A, B, C)' },
+          { label: 'Son', value: 'haut-parleur' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Batterie', value: '110 mAh (petite)' },
+          { label: 'Ports', value: '1 Grove + 15 broches + bus M5' },
+        ],
+        fablab: "Idéal pour débuter : un bouton qu'on presse vraiment est plus parlant qu'une zone tactile. Même famille que le M5Stack de l'atelier 12.",
+        doc: 'https://docs.m5stack.com/en/core/Basic_v2.7',
+      },
+      {
+        id: 'fire',
+        photo: '/images/m5stack/fire.jpg',
+        etat: 'dispo',
+        nom: 'Fire v2.7',
+        prix: '49,90 $',
+        desc: "Le Basic gonflé : mémoire PSRAM en plus, IMU, micro, barre de 10 LED RGB et trois ports Grove sur le socle.",
+        specs: [
+          { label: 'Puce', value: 'ESP32, 16 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '2″ IPS 320×240, non tactile' },
+          { label: 'Boutons', value: '3 boutons physiques' },
+          { label: 'Son', value: 'HP + micro' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU 6 axes, 10 LED RGB' },
+          { label: 'Ports', value: '3 Grove + bus M5' },
+        ],
+        fablab: "Le plus « riche » avec vrais boutons. Plus cher que le Basic pour des LED et des ports en plus.",
+        doc: 'https://docs.m5stack.com/en/core/Fire_v2.7',
+      },
+      {
+        id: 'm5go',
+        photo: '/images/m5stack/m5go.jpg',
+        etat: 'dispo',
+        nom: 'M5GO IoT Kit v2.7',
+        badge: 'Kit éducatif',
+        prix: '75 $',
+        desc: "Le kit pédagogique officiel de M5Stack : un Core à 3 boutons + un socle avec micro et LED, livré avec 6 capteurs (Units) et des briques compatibles LEGO.",
+        specs: [
+          { label: 'Puce', value: 'ESP32, 16 Mo Flash' },
+          { label: 'Écran', value: '2″ IPS, non tactile' },
+          { label: 'Boutons', value: '3 boutons physiques' },
+          { label: 'Son', value: 'HP + micro' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Fourni', value: '6 Units (capteurs/actionneurs) + briques LEGO' },
+          { label: 'Ports', value: '3 Grove (socle M5GO) + bus M5' },
+        ],
+        fablab: "Un atelier tout prêt dans une boîte : chaque élève a la carte ET de quoi brancher. Le plus cher par poste, mais rien à racheter à côté.",
+        doc: 'https://docs.m5stack.com/en/core/M5GO_IoT_Kit',
+      },
+      {
+        id: 'tough',
+        photo: '/images/m5stack/tough.jpg',
+        etat: 'dispo',
+        nom: 'ToughC5 / Tough',
+        prix: '49,90 $',
+        desc: "Version industrielle : boîtier étanche, écran tactile, bus RS485. Pensé pour être installé dehors ou en atelier, pas pour apprendre.",
+        specs: [
+          { label: 'Puce', value: 'ESP32 (Tough) / ESP32-C5 (ToughC5)' },
+          { label: 'Écran', value: '2″ tactile' },
+          { label: 'Son', value: 'buzzer' },
+          { label: 'Ports', value: 'RS485, I2C, UART, GPIO' },
+        ],
+        fablab: "Pas pour les élèves. À garder en tête pour une installation fixe (station météo sur le toit, automate).",
+      },
+    ],
+  },
+  {
+    id: 'poche',
+    titre: 'Formats de poche — Stick et Cardputer',
+    intro: "Des cartes allongées avec batterie, petit écran et boutons. Moins chères, faciles à emporter, mais l'écran est petit (1,14″).",
+    produits: [
+      {
+        id: 'sticks3',
+        photo: '/images/m5stack/sticks3.jpg',
+        etat: 'dispo',
+        nom: 'StickS3',
+        badge: 'Le moins cher avec son',
+        prix: '21,50 $',
+        desc: "Sorti en janvier 2026. Le successeur du StickC Plus2 sur ESP32-S3, avec enfin un vrai haut-parleur et un micro.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3, 8 Mo Flash + 8 Mo PSRAM' },
+          { label: 'Écran', value: '1,14″ couleur 135×240' },
+          { label: 'Boutons', value: '2 boutons programmables + 1 marche/reset' },
+          { label: 'Son', value: 'HP 1 W + micro MEMS (codec ES8311)' },
+          { label: 'microSD', value: 'non' },
+          { label: 'Capteurs', value: 'IMU BMI270, infrarouge émetteur + récepteur' },
+          { label: 'Batterie', value: '250 mAh' },
+          { label: 'Ports', value: '1 Grove + connecteur Hat (extensions)' },
+        ],
+        fablab: "Le meilleur prix pour avoir écran + boutons + son. Pas de carte SD et écran petit : bien pour un atelier « télécommande / jeu / alarme », moins pour afficher beaucoup.",
+        doc: 'https://docs.m5stack.com/en/core/StickS3',
+      },
+      {
+        id: 'stickc-plus2',
+        photo: '/images/m5stack/stickc-plus2.jpg',
+        etat: 'eol',
+        nom: 'StickC Plus2',
+        dejaLa: true,
+        prix: '19,95 $',
+        desc: "Le Stick précédent, sur ESP32 classique. Buzzer au lieu d'un haut-parleur.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-PICO, 8 Mo Flash + 2 Mo PSRAM' },
+          { label: 'Écran', value: '1,14″ couleur 135×240' },
+          { label: 'Boutons', value: '2 boutons + 1 marche' },
+          { label: 'Son', value: 'buzzer + micro' },
+          { label: 'microSD', value: 'non' },
+          { label: 'Capteurs', value: 'IMU 6 axes, LED infrarouge' },
+          { label: 'Batterie', value: '200 mAh' },
+        ],
+        fablab: "Déjà au fablab. Arrêté par M5Stack (EOL) : on ne peut plus en racheter. Le StickS3 le remplace, pour 1,55 $ de plus.",
+        doc: 'https://docs.m5stack.com/en/core/StickC-Plus2',
+      },
+      {
+        id: 'cardputer-adv',
+        photo: '/images/m5stack/cardputer-adv.jpg',
+        etat: 'dispo',
+        nom: 'Cardputer-Adv',
+        badge: 'Avec clavier',
+        prix: '29,90 $',
+        desc: "Un mini-ordinateur de poche : clavier de 56 touches, écran, haut-parleur, micro et carte SD. La version Adv a une grosse batterie et une IMU.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3 (StampS3A), 8 Mo Flash' },
+          { label: 'Écran', value: '1,14″ couleur 240×135' },
+          { label: 'Boutons', value: 'clavier 56 touches' },
+          { label: 'Son', value: 'HP 1 W + micro (codec ES8311)' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'IMU BMI270, émetteur infrarouge' },
+          { label: 'Batterie', value: '1500 mAh' },
+          { label: 'Ports', value: '1 Grove + connecteur 14 broches' },
+        ],
+        fablab: "Une version (Cardputer d'origine) est déjà au fablab. Très motivant pour les ados (taper son propre texte, faire un jeu), mais l'écran reste petit.",
+        doc: 'https://docs.m5stack.com/en/core/Cardputer-Adv',
+      },
+    ],
+  },
+  {
+    id: 'atom',
+    titre: 'Série Atom — les cubes de 24 mm',
+    intro: "Minuscules, sans batterie, alimentés par l'USB-C. Parfaits pour être cachés dans un objet, pas pour un poste élève complet.",
+    produits: [
+      {
+        id: 'atoms3',
+        photo: '/images/m5stack/atoms3.jpg',
+        etat: 'rupture',
+        nom: 'AtomS3 / AtomS3R',
+        prix: '17,50 $',
+        desc: "Un écran de 0,85″ qui sert aussi de bouton (on appuie sur l'écran). L'AtomS3R ajoute 8 Mo de PSRAM et l'infrarouge.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3 (S3R : 8 Mo Flash + 8 Mo PSRAM)' },
+          { label: 'Écran', value: '0,85″ 128×128' },
+          { label: 'Boutons', value: '1 (l\'écran entier)' },
+          { label: 'Son', value: 'non' },
+          { label: 'Capteurs', value: 'IMU, infrarouge (S3R)' },
+          { label: 'Ports', value: '1 Grove + 6 broches' },
+        ],
+        fablab: "Sympa pour un objet connecté (badge, compteur), trop petit pour apprendre l'affichage.",
+        doc: 'https://docs.m5stack.com/en/core/AtomS3R',
+      },
+      {
+        id: 'atom-echo',
+        photo: '/images/m5stack/atom-echo.jpg',
+        etat: 'dispo',
+        nom: 'Atom VoiceS3R (ex-Atom Echo)',
+        prix: '14,50 $',
+        desc: "Un Atom sans écran mais avec haut-parleur et micro : fait pour les projets vocaux (assistant, interphone). L'Atom VoiceS3R (ESP32-S3) succède à l'Atom Echo.",
+        specs: [
+          { label: 'Écran', value: 'non (1 LED RGB)' },
+          { label: 'Boutons', value: '1' },
+          { label: 'Son', value: 'HP + micro' },
+        ],
+        fablab: "Pour un atelier « assistant vocal » ou « sonnette connectée ».",
+      },
+      {
+        id: 'atom-lite',
+        photo: '/images/m5stack/atom-lite.jpg',
+        etat: 'dispo',
+        nom: 'AtomS3 Lite / Atom Lite / NanoC6',
+        prix: '5,95 à 7,50 $',
+        desc: "Le strict minimum : une puce, une LED RGB, un bouton, un port Grove. Le NanoC6 (ESP32-C6, 5,95 $) parle aussi Zigbee et Thread (domotique). L'AtomS3 Lite (7,50 $) est en rupture au 14/12.",
+        specs: [
+          { label: 'Écran', value: 'non (1 LED RGB)' },
+          { label: 'Boutons', value: '1' },
+          { label: 'Son', value: 'non' },
+          { label: 'Ports', value: '1 Grove (+ 6 broches sur les Atom)' },
+        ],
+        fablab: "Aucun intérêt face à nos ESP32 à 5 € pour apprendre ; utile seulement pour la domotique (NanoC6).",
+      },
+    ],
+  },
+  {
+    id: 'speciaux',
+    titre: 'Formats particuliers',
+    intro: "Des produits pensés pour un usage précis.",
+    produits: [
+      {
+        id: 'dial',
+        photo: '/images/m5stack/dial.jpg',
+        etat: 'dispo',
+        nom: 'Dial',
+        prix: '34,90 $',
+        desc: "Un gros bouton rotatif avec un écran rond tactile au centre. Contient un lecteur RFID et un buzzer.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-S3 (module StampS3)' },
+          { label: 'Écran', value: '1,28″ rond 240×240, tactile' },
+          { label: 'Boutons', value: 'molette crantée + appui sur l\'écran' },
+          { label: 'Son', value: 'buzzer' },
+          { label: 'Autres', value: 'lecteur RFID intégré, horloge RTC' },
+          { label: 'Ports', value: '2 Grove' },
+        ],
+        fablab: "Très bon pour un atelier « thermostat / variateur / serrure à badge » : la molette parle à tout le monde.",
+        doc: 'https://docs.m5stack.com/en/core/Dial',
+      },
+      {
+        id: 'tab5',
+        photo: '/images/m5stack/tab5.jpg',
+        etat: 'rupture',
+        nom: 'Tab5',
+        badge: 'Haut de gamme',
+        prix: '60 $',
+        desc: "Une tablette de 5 pouces sur ESP32-P4 : grand écran HD tactile, caméra 2 Mpx, son complet, carte SD, Wi-Fi 6.",
+        specs: [
+          { label: 'Puce', value: 'ESP32-P4 (360 MHz) + ESP32-C6 pour le Wi-Fi 6' },
+          { label: 'Écran', value: '5″ 1280×720 IPS, tactile' },
+          { label: 'Boutons', value: '1 (marche)' },
+          { label: 'Son', value: 'HP 1 W + prise casque 3,5 mm + 2 micros' },
+          { label: 'microSD', value: 'oui' },
+          { label: 'Capteurs', value: 'caméra 2 Mpx, IMU BMI270' },
+          { label: 'Batterie', value: 'seulement dans le kit (NP-F550, 2000 mAh)' },
+          { label: 'Ports', value: '1 Grove, RS485, USB, bus M5' },
+        ],
+        fablab: "Plutôt un poste de démonstration ou un tableau de bord du fablab qu'un kit élève. En rupture sur la boutique au 14/12/2026.",
+        doc: 'https://docs.m5stack.com/en/core/Tab5',
+      },
+      {
+        id: 'paper',
+        photo: '/images/m5stack/paper.jpg',
+        etat: 'rupture',
+        nom: 'Gamme Paper (encre électronique)',
+        prix: '55 à 75 $',
+        desc: "Écrans à encre électronique (comme une liseuse) : lisibles au soleil, consomment presque rien, mais mettent du temps à se rafraîchir.",
+        specs: [
+          { label: 'PaperColor', value: '4″ couleur Spectra 6, son, SD — 75 $, en rupture' },
+          { label: 'PaperMono', value: '3,97″ 800×480 gris, tactile — 55 à 65 $, en rupture' },
+          { label: 'PaperS3', value: '4,7″ 960×540, 16 gris — arrêté (EOL)' },
+          { label: 'PaperDIY', value: '4,7″ en kit — arrêté (EOL)' },
+          { label: 'Puce', value: 'ESP32-S3 pour les trois' },
+        ],
+        fablab: "Pas pour des ateliers interactifs (rafraîchissement lent, jusqu'à 15–30 s en couleur). Bien pour un affichage qui change rarement : météo, planning du fablab.",
+        doc: 'https://docs.m5stack.com/en/core/PaperS3',
+      },
+    ],
+  },
+];
+
+// Tableau comparatif : ✓ oui, — non, ~ partiel
+const comparatif = [
+  { nom: 'CoreS3', ecran: '2″ tactile', boutons: '~', son: '✓', sd: '✓', ports: 'Grove + bus', prix: '59,90 $', id: 'cores3' },
+  { nom: 'CoreS3-SE', ecran: '2″ tactile', boutons: '~', son: '✓', sd: '✓', ports: 'Grove + bus', prix: '38,90 $', id: 'cores3-se' },
+  { nom: 'Core2 v1.3', ecran: '2″ tactile', boutons: '~', son: '✓', sd: '✓', ports: 'Grove + bus', prix: '42,90 $', id: 'core2' },
+  { nom: 'Basic v2.7', ecran: '2″', boutons: '✓ 3', son: '✓', sd: '✓', ports: 'Grove + bus', prix: '39,90 $', id: 'basic' },
+  { nom: 'Fire v2.7', ecran: '2″', boutons: '✓ 3', son: '✓', sd: '✓', ports: '3 Grove + bus', prix: '49,90 $', id: 'fire' },
+  { nom: 'M5GO kit', ecran: '2″', boutons: '✓ 3', son: '✓', sd: '✓', ports: '3 Grove + 6 capteurs', prix: '75 $', id: 'm5go' },
+  { nom: 'StickS3', ecran: '1,14″', boutons: '✓ 2', son: '✓', sd: '—', ports: 'Grove + Hat', prix: '21,50 $', id: 'sticks3' },
+  { nom: 'StickC Plus2', ecran: '1,14″', boutons: '✓ 2', son: '~ buzzer', sd: '—', ports: 'Grove + Hat', prix: 'arrêté', id: 'stickc-plus2' },
+  { nom: 'Cardputer-Adv', ecran: '1,14″', boutons: '✓ clavier', son: '✓', sd: '✓', ports: 'Grove + 14 br.', prix: '29,90 $', id: 'cardputer-adv' },
+  { nom: 'AtomS3', ecran: '0,85″', boutons: '✓ 1', son: '—', sd: '—', ports: 'Grove', prix: '17,50 $', id: 'atoms3' },
+  { nom: 'Dial', ecran: '1,28″ rond tactile', boutons: '✓ molette', son: '~ buzzer', sd: '—', ports: '2 Grove', prix: '34,90 $', id: 'dial' },
+  { nom: 'Tab5', ecran: '5″ HD tactile', boutons: '~', son: '✓', sd: '✓', ports: 'Grove + RS485', prix: '60 $', id: 'tab5' },
+];
+
+const extensions = [
+  { nom: 'Units', ou: 'sur un port Grove (tous les contrôleurs)', exemples: 'température, humidité, distance, joystick, RFID, relais, servo, LED RGB, GPS…', note: 'Des centaines, de 3 à 20 $. Un câble, aucune soudure.' },
+  { nom: 'Modules', ou: 'empilés sous un Core', exemples: 'pilote de moteurs, LoRa, GPS, relais, batterie, entrées/sorties industrielles', note: 'Seulement pour la série Core (bus M5).' },
+  { nom: 'Hats', ou: 'emboîtés sur un StickC / StickS3', exemples: 'mini-joystick, servo, capteur de lumière, ENV (météo)', note: 'Spécifiques aux Stick.' },
+  { nom: 'Bases', ou: 'socles pour un Atom', exemples: 'haut-parleur, batterie, borniers, matrice de LED', note: 'Spécifiques aux Atom.' },
+];
+---
+
+<Layout
+  title="M5Stack — la gamme complète"
+  description="Toute la gamme M5Stack (Core, Stick, Cardputer, Atom, Dial, Tab5, Paper) : écran, boutons, son, microSD, ports, prix. Notre sélection pour le fablab."
+>
+  <section class="py-20 hero-pattern border-b border-base-200/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-emerald-400 text-sm font-mono font-medium mb-3">// doc / m5stack</p>
+        <h1 class="text-4xl sm:text-5xl font-black mb-5">M5Stack : la gamme complète</h1>
+        <p class="text-base-content/65 text-lg leading-relaxed">
+          M5Stack fabrique des ESP32 « tout-en-un » : la carte, l'écran, les boutons, le son et la batterie sont déjà dans un boîtier. On branche, on programme, sans câblage. Voici tous les modèles, et ce qu'on en retient pour le fablab.
+        </p>
+        <p class="text-base-content/45 text-sm mt-4">
+          Relevé du 14 décembre 2026 sur la boutique officielle M5Stack : prix en dollars US, hors frais de port, TVA et droits de douane ; disponibilité à cette date. Photos © M5Stack, reproduites pour présenter leurs produits.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sélection fablab -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Notre sélection pour le fablab</h2>
+      <p class="text-base-content/60 mb-8">Critères : écran, boutons, son, carte microSD, ports pour brancher des capteurs — au meilleur prix par poste élève.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { titre: 'CoreS3-SE', prix: '38,90 $', texte: "Le kit élève le plus complet : écran tactile, HP + micros, microSD, port Grove. Même écran que notre M5Stack de l'atelier 12.", id: 'cores3-se' },
+          { titre: 'Basic v2.7 ou M5GO', prix: '39,90 $ ou 75 $', texte: "Trois vrais boutons, plus simple pour débuter. Le M5GO ajoute 6 capteurs et des briques LEGO : un atelier dans une boîte.", id: 'basic' },
+          { titre: 'StickS3', prix: '21,50 $', texte: "Le moins cher avec écran, boutons, haut-parleur et micro. Pas de carte SD, petit écran.", id: 'sticks3' },
+        ].map((r, i) => (
+          <a href={`#${r.id}`} class="block rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 hover:bg-emerald-500/10 transition-colors">
+<img src={`/images/m5stack/${r.id}.jpg`} alt="" width="96" height="96" loading="lazy" class="w-24 h-24 object-contain rounded-xl bg-white p-1 mb-3" />
+            <div class="text-xs font-mono text-emerald-400 mb-2">choix {i + 1}</div>
+            <h3 class="text-lg font-black">{r.titre}</h3>
+            <div class="text-sm font-bold text-base-content/70 mb-3">{r.prix}</div>
+            <p class="text-sm text-base-content/65 leading-relaxed">{r.texte}</p>
+          </a>
+        ))}
+      </div>
+      <p class="text-sm text-base-content/50 mt-6">
+        Déjà au fablab : <strong>StickC Plus2</strong>, <strong>Core2</strong>, <strong>Cardputer</strong>. Le StickC Plus2 est arrêté : on ne peut plus en racheter. Le CoreS3 complet ne vaut le supplément que pour des ateliers caméra ; le Tab5 ferait un bon poste de démonstration.
+      </p>
+    </div>
+  </section>
+
+  <!-- Comparatif -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Comparatif d'un coup d'œil</h2>
+      <p class="text-base-content/60 mb-6 text-sm">✓ oui · — non · ~ partiel (tactile au lieu de boutons, buzzer au lieu d'un haut-parleur). Glisse le tableau sur téléphone.</p>
+      <div class="overflow-x-auto rounded-xl border border-base-200/80">
+        <table class="w-full text-sm">
+          <thead class="bg-base-200/40 text-left">
+            <tr>
+              <th class="p-3 font-bold">Modèle</th>
+              <th class="p-3 font-bold">Écran</th>
+              <th class="p-3 font-bold">Boutons</th>
+              <th class="p-3 font-bold">Son</th>
+              <th class="p-3 font-bold">microSD</th>
+              <th class="p-3 font-bold">Ports</th>
+              <th class="p-3 font-bold whitespace-nowrap">Prix</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparatif.map(c => (
+              <tr class="border-t border-base-200/60">
+                <td class="p-3 font-bold whitespace-nowrap"><a href={`#${c.id}`} class="flex items-center gap-3 hover:text-emerald-400"><img src={`/images/m5stack/${c.id}.jpg`} alt="" width="48" height="48" loading="lazy" class="w-12 h-12 object-contain rounded-lg bg-white shrink-0" />{c.nom}</a></td>
+                <td class="p-3 whitespace-nowrap">{c.ecran}</td>
+                <td class="p-3 whitespace-nowrap">{c.boutons}</td>
+                <td class="p-3 whitespace-nowrap">{c.son}</td>
+                <td class="p-3">{c.sd}</td>
+                <td class="p-3 whitespace-nowrap">{c.ports}</td>
+                <td class="p-3 whitespace-nowrap">{c.prix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Familles -->
+  {familles.map(f => (
+    <section id={f.id} class="py-16 border-b border-base-200/60 scroll-mt-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-black mb-2">{f.titre}</h2>
+        <p class="text-base-content/60 mb-10 leading-relaxed">{f.intro}</p>
+        <div class="space-y-8">
+          {f.produits.map(p => (
+            <div id={p.id} class="rounded-2xl border border-base-200/80 bg-base-200/20 p-6 sm:p-8 scroll-mt-20">
+              <div class="flex items-start gap-5 flex-wrap sm:flex-nowrap mb-5">
+                <figure class="shrink-0">
+                  <img src={p.photo} alt={`${p.nom} (photo M5Stack)`} width="128" height="128" loading="lazy" class="w-32 h-32 object-contain rounded-xl bg-white p-1" />
+                  <figcaption class="text-[10px] text-base-content/35 text-center mt-1">Photo © M5Stack</figcaption>
+                </figure>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-4 flex-wrap">
+                    <div>
+                      <h3 class="text-xl font-black">{p.nom}</h3>
+                      <div class="flex gap-2 flex-wrap mt-1">
+                        {p.badge && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">{p.badge}</span>}
+                        {p.dejaLa && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">Déjà au fablab</span>}
+                        {p.etat === 'dispo' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400">Disponible</span>}
+                        {p.etat === 'rupture' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400">En rupture</span>}
+                        {p.etat === 'eol' && <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400">Arrêté (EOL)</span>}
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-2xl font-black whitespace-nowrap">{p.prix}</div>
+                      <div class="text-xs text-base-content/40">prix boutique M5Stack</div>
+                    </div>
+                  </div>
+                  <p class="text-base-content/70 mt-4 leading-relaxed">{p.desc}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="text-xs font-bold text-base-content/50 uppercase tracking-wider mb-3">Caractéristiques</h4>
+                  <ul class="space-y-2">
+                    {p.specs.map(s => (
+                      <li class="flex gap-2 text-sm">
+                        <span class="text-base-content/40 shrink-0 w-20">{s.label}</span>
+                        <span class="font-medium">{s.value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="rounded-xl bg-base-100/40 p-4">
+                  <h4 class="text-xs font-bold text-base-content/50 uppercase tracking-wider mb-2">Pour le fablab ?</h4>
+                  <p class="text-sm text-base-content/70 leading-relaxed">{p.fablab}</p>
+                  {p.doc && (
+                    <a href={p.doc} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-3 text-xs text-teal-400 hover:text-teal-300 font-medium">
+                      Fiche officielle (détails et brochage) →
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <!-- Extensions -->
+  <section id="extensions" class="py-16 border-b border-base-200/60 scroll-mt-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-2">Les extensions</h2>
+      <p class="text-base-content/60 mb-8 leading-relaxed">Ce qui se branche sur les contrôleurs. Le port <strong>Grove</strong> (appelé aussi HY2.0-4P) est le plus utile : un câble à 4 fils, détrompé, impossible à brancher à l'envers.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {extensions.map(e => (
+          <div class="rounded-xl border border-base-200/80 bg-base-100/50 p-5">
+            <h3 class="font-black mb-1">{e.nom}</h3>
+            <p class="text-xs text-emerald-400 mb-3">{e.ou}</p>
+            <p class="text-sm text-base-content/70 mb-2">{e.exemples}</p>
+            <p class="text-xs text-base-content/50">{e.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Programmation -->
+  <section class="py-16 border-b border-base-200/60">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-black mb-4">Comment on les programme</h2>
+      <ul class="space-y-3 text-base-content/70 leading-relaxed">
+        <li><strong>MicroPython avec Thonny</strong> — comme dans tous nos ateliers. Tous les modèles ci-dessus l'acceptent.</li>
+        <li><strong>UIFlow2</strong> — l'outil de M5Stack, par blocs (façon Scratch) dans le navigateur, qui produit du MicroPython. Bonne porte d'entrée pour les plus jeunes.</li>
+        <li><strong>Arduino IDE / PlatformIO</strong> (C++), avec la bibliothèque <code>M5Unified</code> qui gère écran, boutons et son de tous les modèles avec le même code.</li>
+      </ul>
+      <p class="mt-6 text-sm text-base-content/55">Voir aussi : <a href={siteUrl('/doc/cartes/')} class="text-emerald-400 hover:underline">les autres cartes de développement</a> · <a href={siteUrl('/doc/thonny/')} class="text-emerald-400 hover:underline">guide Thonny</a>.</p>
+    </div>
+  </section>
+
+  <!-- Sources -->
+  <section class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-base-content/45 leading-relaxed">
+      <p class="font-bold mb-2">Sources (consultées le 14/12/2026)</p>
+      <ul class="space-y-1">
+        <li><a class="hover:underline" href="https://docs.m5stack.com/" target="_blank" rel="noopener">Documentation officielle M5Stack</a> (CoreS3-SE, Core2 v1.3, Cardputer-Adv, StickS3, M5GO, Tab5, PaperS3)</li>
+        <li><a class="hover:underline" href="https://shop.m5stack.com/collections/m5-controllers" target="_blank" rel="noopener">Boutique M5Stack</a></li>
+        <li><a class="hover:underline" href="https://www.cnx-software.com/2026/01/23/m5stack-sticks3-esp32-s3-mini-iot-dev-kit-features-1-14-inch-color-display-speaker-and-mic-for-voice-interaction/" target="_blank" rel="noopener">CNX Software — StickS3 (janvier 2026)</a></li>
+        <li><a class="hover:underline" href="https://microcontrollerslab.com/m5stack-devices-buying-guide/" target="_blank" rel="noopener">Microcontrollers Lab — guide d'achat M5Stack</a></li>
+        <li><a class="hover:underline" href="https://openelab.io/blogs/learn/m5stack-buying-guide-core-vs-stick-vs-atom-vs-dial-vs-cardputer" target="_blank" rel="noopener">OpenELAB — Core vs Stick vs Atom vs Dial vs Cardputer</a></li>
+      </ul>
+    </div>
+  </section>
+</Layout>
