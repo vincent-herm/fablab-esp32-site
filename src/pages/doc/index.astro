@@ -21,6 +21,7 @@ const composants = [
   { name: 'SSD1306', desc: 'Écran OLED 128×64', protocole: 'I2C', href: siteUrl('/doc/bibliotheques/oled/') },
   { name: 'ES8388', desc: 'Codec audio stéréo', protocole: 'I2C+I2S' },
   { name: 'MAX7219', desc: 'Matrice LED 8×32 (1088AS)', protocole: 'SPI', href: siteUrl('/doc/composants/max7219/') },
+  { name: 'ESP32-S3-Touch-LCD-4', desc: 'Écran tactile 4″ avec RS-485, CAN, RTC, alim. 7-36 V', protocole: 'RS-485', href: siteUrl('/doc/composants/waveshare-touch-lcd-4/') },
 ];
 
 const protocoleColors: Record<string, string> = {
@@ -28,6 +29,7 @@ const protocoleColors: Record<string, string> = {
   'I2C': 'bg-purple-500/15 text-purple-400',
   'SPI': 'bg-orange-500/15 text-orange-400',
   'I2C+I2S': 'bg-pink-500/15 text-pink-400',
+  'RS-485': 'bg-teal-500/15 text-teal-400',
 };
 ---
 

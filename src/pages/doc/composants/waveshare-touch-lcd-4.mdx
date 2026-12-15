@@ -1,0 +1,177 @@
+---
+title: "ESP32-S3-Touch-LCD-4 — Écran tactile 4″ avec RS-485 et CAN"
+description: "Fiche de la carte ESP32-S3-Touch-LCD-4 (480×480) : composants, bornier, alimentation 7-36 V, pilotes et bibliothèques MicroPython."
+---
+
+import Layout from '../../../layouts/Layout.astro';
+import Piege from '../../../components/Piege.astro';
+import { siteUrl } from '../../../utils/url';
+
+<Layout
+  title="ESP32-S3-Touch-LCD-4 — Écran tactile 4″"
+  description="Carte ESP32-S3 avec écran tactile 4″ 480×480, RS-485, CAN, RTC et alimentation 7-36 V : composants, bornier, pilotes et bibliothèques."
+>
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/doc/')} class="hover:text-base-content transition-colors">Documentation</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">ESP32-S3-Touch-LCD-4</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-xs font-mono font-bold text-teal-400 bg-teal-500/10 px-3 py-1 rounded-lg">ÉCRAN TACTILE</span>
+      <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg">CARTE</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">ESP32-S3-Touch-LCD-4</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl">
+      Un ESP32-S3 et un écran tactile couleur de 4 pouces sur la même carte, avec un bornier à vis qui donne accès à
+      l'alimentation 7-36 V, au RS-485, au CAN et à l'I2C. C'est la carte du pupitre tactile de la formation Pilotage Pro.
+    </p>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## En bref
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <tbody>
+      <tr><td class="font-medium">Écran</td><td>4″ couleur, 480 × 480, 65 000 couleurs, tactile capacitif 5 points</td></tr>
+      <tr><td class="font-medium">Processeur</td><td>ESP32-S3 double cœur LX7, 240 MHz (module ESP32-S3-N16R8)</td></tr>
+      <tr><td class="font-medium">Mémoire</td><td>16 Mo de flash, 8 Mo de PSRAM</td></tr>
+      <tr><td class="font-medium">Sans fil</td><td>Wi-Fi 2,4 GHz, Bluetooth 5 (LE), antenne sur la carte</td></tr>
+      <tr><td class="font-medium">Alimentation</td><td>7 à 36 V sur le bornier, ou 5 V par l'USB-C, ou batterie lithium 3,7 V (connecteur PH2.0)</td></tr>
+      <tr><td class="font-medium">Dimensions</td><td>74,5 × 76,5 mm</td></tr>
+      <tr><td class="font-medium">Prix constaté</td><td>39 € sur AliExpress (décembre 2026), port et douane à vérifier</td></tr>
+    </tbody>
+  </table>
+</div>
+
+---
+
+## Ce qu'il y a sur la carte
+
+| N° | Composant | Rôle |
+|---|---|---|
+| 1 | Module ESP32-S3-N16R8 | Le microcontrôleur : Wi-Fi, Bluetooth, 16 Mo de flash, 8 Mo de PSRAM |
+| 2 | SW6106 | Charge et décharge de la batterie lithium |
+| 3 | TJA1051 | Émetteur-récepteur CAN |
+| 4 | SP3485 | Émetteur-récepteur RS-485 |
+| 5 | PCF85063 | Horloge temps réel (RTC), avec sa pile de secours |
+| 6 | TCA9554 | Extension d'entrées/sorties (en I2C) |
+| 7 | XL1509 | Alimentation à découpage : accepte de 7 à 36 V |
+| 8 | Bornier 10 broches | Alimentation, RS-485, CAN, I2C |
+| 9 | Connecteur de pile RTC | Pile rechargeable de l'horloge |
+| 10 | USB-C | Alimentation, flashage, console série |
+| 11 | Lecteur microSD | Stockage |
+| 12 | Connecteur batterie PH2.0 | Batterie lithium 3,7 V |
+| 13 | Buzzer | Signaux sonores |
+| 14 | Interrupteurs 120 Ω | Terminaison du CAN et du RS-485 (désactivées par défaut) |
+| 15 | Voyant d'alimentation | S'allume quand la carte est alimentée |
+| 16, 17, 18 | Boutons BOOT, RESET, BAT PWR | BAT PWR allume ou éteint la carte alimentée sur batterie |
+
+*Numérotation de la sérigraphie de la carte, relevée sur les photos de la fiche du vendeur. Les rôles sont déduits des références des puces.*
+
+---
+
+## Le bornier à 10 broches
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead><tr><th>Groupe</th><th>Bornes</th><th>Utilité</th></tr></thead>
+    <tbody>
+      <tr><td class="font-medium">Alimentation</td><td class="font-mono">VIN, GND</td><td class="text-base-content/60">7 à 36 V continu : une alimentation 24 V convient</td></tr>
+      <tr><td class="font-medium">RS-485</td><td class="font-mono">A, B</td><td class="text-base-content/60">Bus série différentiel : c'est lui qui sert pour le Modbus RTU</td></tr>
+      <tr><td class="font-medium">CAN</td><td class="font-mono">L, H</td><td class="text-base-content/60">Bus CAN</td></tr>
+      <tr><td class="font-medium">I2C</td><td class="font-mono">VCC, GND, SDA, SCL</td><td class="text-base-content/60">Pour brancher un capteur ou un module I2C externe</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Le bornier peut recevoir les fils par le bas ou par l'arrière de la carte, selon le sens où on monte le connecteur.
+
+<Piege titre="Terminaison 120 Ω : désactivée par défaut" niveau="attention">
+
+Les deux interrupteurs « 120R » placent une résistance de terminaison sur le CAN et sur le RS-485. Ils sont sur la position éteinte à la livraison. Sur un bus RS-485 de plusieurs mètres, la terminaison se place **aux deux extrémités du câble**, et seulement là : si la carte est au bout du bus, on l'active, si elle est au milieu, on la laisse éteinte.
+
+</Piege>
+
+<Piege titre="Cette carte n'est pas isolée" niveau="attention">
+
+Les photos du vendeur ne mentionnent aucune isolation galvanique sur le RS-485 ni sur le CAN. Sur un bus de plusieurs mètres entre deux armoires, une différence de potentiel entre les masses peut abîmer un transceiver. En formation, on reste sur un banc : une seule alimentation, des câbles courts.
+
+</Piege>
+
+---
+
+## Pilotes et bibliothèques
+
+Cette section se remplit au fur et à mesure des essais sur la carte. **Rien n'est encore testé** : le tableau indique ce qu'il faut trouver ou valider pour chaque élément, pas ce qui fonctionne déjà.
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead><tr><th>Élément</th><th>Interface</th><th>Pilote ou bibliothèque</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td class="font-medium">Écran 480 × 480</td><td>Bus RGB parallèle</td><td class="text-base-content/60">Firmware MicroPython avec LVGL (projet lvgl_micropython) : à compiler une fois pour cette carte</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Tactile 5 points</td><td>I2C</td><td class="text-base-content/60">Pilote du contrôleur tactile, à confirmer sur la fiche Waveshare</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Extension d'E/S TCA9554</td><td>I2C</td><td class="text-base-content/60">À écrire ou à récupérer : elle pilote probablement des signaux de l'écran et du tactile</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Horloge PCF85063</td><td>I2C</td><td class="text-base-content/60">Bibliothèque MicroPython à trouver</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">RS-485 (Modbus)</td><td>UART</td><td class="text-base-content/60">UART de MicroPython, plus la bibliothèque maison <code>pupitre.py</code></td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">CAN</td><td>TWAI</td><td class="text-base-content/60">Module CAN du firmware MicroPython, à vérifier</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">microSD</td><td>SPI ou SDMMC</td><td class="text-base-content/60">Module <code>sdcard</code> de MicroPython</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Charge de la batterie SW6106</td><td>—</td><td class="text-base-content/60">Pas de pilote : la puce charge seule</td><td class="text-base-content/50">sans objet</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<Piege titre="Les broches (GPIO) sont à relever sur la fiche officielle" niveau="attention">
+
+Cette fiche ne donne volontairement aucun numéro de GPIO : ils ne figurent pas sur les photos du vendeur, et un numéro faux fait perdre des heures. À reprendre dans la documentation de Waveshare pour cette carte, puis à vérifier sur la carte elle-même avant de les publier ici.
+
+</Piege>
+
+Les exemples de code de Waveshare sont écrits pour Arduino et ESP-IDF. Ils servent de référence pour les broches et l'ordre d'initialisation, mais ne tournent pas tels quels en MicroPython.
+
+---
+
+## Origine de la carte
+
+Le modèle ESP32-S3-Touch-LCD-4 est une carte conçue par Waveshare. La carte commandée sur AliExpress porte la sérigraphie « ESP32-S3-Touch-LCD-4 480×480 pixels » et les mêmes composants, mais la boutique affiche son propre logo. À la réception, on regarde le dos de la carte : une mention Waveshare confirme l'origine.
+
+---
+
+## Voir aussi
+
+<div class="my-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <a href={siteUrl('/doc/waveshare/')} class="group rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-teal-500/30 transition-colors block">
+    <div class="text-xs text-base-content/50 mb-0.5">Cartes</div>
+    <div class="font-semibold text-sm group-hover:text-teal-400 transition-colors">Waveshare : toutes les cartes ESP32</div>
+  </a>
+  <a href={siteUrl('/doc/bibliotheques/')} class="group rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors block">
+    <div class="text-xs text-base-content/50 mb-0.5">Bibliothèques</div>
+    <div class="font-semibold text-sm group-hover:text-primary transition-colors">Bibliothèques MicroPython</div>
+  </a>
+</div>
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex justify-start">
+  <a href={siteUrl('/doc/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-emerald-500/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-emerald-400 group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div>
+      <div class="text-xs text-base-content/50 mb-0.5">Retour</div>
+      <div class="font-semibold text-sm group-hover:text-emerald-400 transition-colors">Documentation</div>
+    </div>
+  </a>
+</div>
+
+</div>
+
+</Layout>
