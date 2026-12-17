@@ -219,7 +219,7 @@ Les exemples Arduino (avec le paquet « esp32 » en version 3.0.7) : 01_PanelTes
     <tbody>
       <tr><td class="font-medium">Écran ST7701, 480 × 480</td><td>Bus RGB parallèle + SPI 3 fils</td><td class="text-base-content/60">Firmware MicroPython avec LVGL (projet lvgl_micropython) à compiler pour cette carte. Je n'ai trouvé aucun exemple existant pour cette carte précise</td><td class="text-warning">à tester</td></tr>
       <tr><td class="font-medium">Tactile GT911</td><td>I2C</td><td class="text-base-content/60">Pilote GT911 de lvgl_micropython, avec reset par le TCA9554</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">TCA9554 (reset écran, rétroéclairage, CS de la SD, buzzer)</td><td>I2C</td><td class="text-base-content/60">À écrire : quelques lignes d'I2C suffisent, mais il faut le faire avant d'initialiser l'écran</td><td class="text-warning">à écrire</td></tr>
+      <tr><td class="font-medium">TCA9554 (reset écran, rétroéclairage, CS de la SD, buzzer)</td><td>I2C</td><td class="text-base-content/60"><a href="https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/tca9554.py" class="text-primary hover:underline font-mono">tca9554.py</a> : à utiliser avant d'initialiser l'écran</td><td class="text-warning">écrit, non testé</td></tr>
       <tr><td class="font-medium">Horloge PCF85063</td><td>I2C</td><td class="text-base-content/60">Bibliothèque MicroPython à trouver</td><td class="text-warning">à tester</td></tr>
       <tr><td class="font-medium">RS-485 (Modbus RTU)</td><td>UART</td><td class="text-base-content/60">UART de MicroPython sur GPIO43/44, plus la bibliothèque maison <code>pupitre.py</code></td><td class="text-warning">à tester</td></tr>
       <tr><td class="font-medium">CAN</td><td>TWAI</td><td class="text-base-content/60">Module CAN du firmware MicroPython, à vérifier ; voir le piège sur les V1/V2</td><td class="text-warning">à tester</td></tr>
@@ -228,6 +228,8 @@ Les exemples Arduino (avec le paquet « esp32 » en version 3.0.7) : 01_PanelTes
     </tbody>
   </table>
 </div>
+
+**Premier essai à la réception :** les fichiers [carte.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/carte.py) (broches et mise en route) et [test_expandeur.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/test_expandeur.py) (scan I2C, recherche du TCA9554, trois bips de buzzer) sont dans le dossier [composants/waveshare-touch-lcd-4](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4). Ils conviennent aux versions V1 à V3.
 
 *Rien de ce second tableau n'est encore testé sur la carte : à mettre à jour au fil des essais.*
 
