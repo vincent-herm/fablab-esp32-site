@@ -113,39 +113,129 @@ Les photos du vendeur ne mentionnent aucune isolation galvanique sur le RS-485 n
 
 ---
 
-## Pilotes et bibliothèques
+## Les broches (GPIO)
 
-Cette section se remplit au fur et à mesure des essais sur la carte. **Rien n'est encore testé** : le tableau indique ce qu'il faut trouver ou valider pour chaque élément, pas ce qui fonctionne déjà.
+Relevé sur la [documentation officielle de Waveshare](https://docs.waveshare.com/ESP32-S3-Touch-LCD-4) (SKU 28154) le 16/12/2026, pour les versions V1 à V3 (celles qui ont le TCA9554).
 
 <div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
   <table class="table table-zebra w-full">
-    <thead><tr><th>Élément</th><th>Interface</th><th>Pilote ou bibliothèque</th><th>État</th></tr></thead>
+    <thead><tr><th>Fonction</th><th>Signaux et broches</th></tr></thead>
     <tbody>
-      <tr><td class="font-medium">Écran 480 × 480</td><td>Bus RGB parallèle</td><td class="text-base-content/60">Firmware MicroPython avec LVGL (projet lvgl_micropython) : à compiler une fois pour cette carte</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">Tactile 5 points</td><td>I2C</td><td class="text-base-content/60">Pilote du contrôleur tactile, à confirmer sur la fiche Waveshare</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">Extension d'E/S TCA9554</td><td>I2C</td><td class="text-base-content/60">À écrire ou à récupérer : elle pilote probablement des signaux de l'écran et du tactile</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">Horloge PCF85063</td><td>I2C</td><td class="text-base-content/60">Bibliothèque MicroPython à trouver</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">RS-485 (Modbus)</td><td>UART</td><td class="text-base-content/60">UART de MicroPython, plus la bibliothèque maison <code>pupitre.py</code></td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">CAN</td><td>TWAI</td><td class="text-base-content/60">Module CAN du firmware MicroPython, à vérifier</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">microSD</td><td>SPI ou SDMMC</td><td class="text-base-content/60">Module <code>sdcard</code> de MicroPython</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">Charge de la batterie SW6106</td><td>—</td><td class="text-base-content/60">Pas de pilote : la puce charge seule</td><td class="text-base-content/50">sans objet</td></tr>
+      <tr><td class="font-medium">Bornier RS-485</td><td class="font-mono text-sm">RX = GPIO43 · TX = GPIO44 (la direction bascule toute seule)</td></tr>
+      <tr><td class="font-medium">Bornier CAN</td><td class="font-mono text-sm">RX = GPIO0 · TX = GPIO6</td></tr>
+      <tr><td class="font-medium">Bus I2C (V2 et V3)</td><td class="font-mono text-sm">SDA = GPIO15 · SCL = GPIO7 : tactile, horloge, TCA9554, SW6106</td></tr>
+      <tr><td class="font-medium">Bus I2C (V1)</td><td class="font-mono text-sm">tactile et horloge : GPIO15/GPIO7 · TCA9554 : SDA = GPIO8, SCL = GPIO9</td></tr>
+      <tr><td class="font-medium">Tactile</td><td class="font-mono text-sm">interruption = GPIO16 · reset = EXIO0</td></tr>
+      <tr><td class="font-medium">Écran, initialisation (SPI 3 fils)</td><td class="font-mono text-sm">SDA = GPIO1 · SCL = GPIO2 · CS = GPIO42 · reset = EXIO2</td></tr>
+      <tr><td class="font-medium">Écran, synchronisation</td><td class="font-mono text-sm">PCLK = GPIO41 · HSYNC = GPIO38 · VSYNC = GPIO39 · DE = GPIO40</td></tr>
+      <tr><td class="font-medium">Écran, rouge (R1 à R5)</td><td class="font-mono text-sm">46, 3, 8, 18, 17</td></tr>
+      <tr><td class="font-medium">Écran, vert (G0 à G5)</td><td class="font-mono text-sm">14, 13, 12, 11, 10, 9</td></tr>
+      <tr><td class="font-medium">Écran, bleu (B1 à B5)</td><td class="font-mono text-sm">5, 45, 48, 47, 21</td></tr>
+      <tr><td class="font-medium">Rétroéclairage</td><td class="font-mono text-sm">EXIO1 (BL_EN)</td></tr>
+      <tr><td class="font-medium">Carte microSD</td><td class="font-mono text-sm">MOSI = GPIO1 · SCK = GPIO2 · MISO = GPIO4 · CS = EXIO3</td></tr>
+      <tr><td class="font-medium">Buzzer</td><td class="font-mono text-sm">EXIO5 (BEE_EN)</td></tr>
+      <tr><td class="font-medium">Interruption de l'horloge</td><td class="font-mono text-sm">EXIO6</td></tr>
+      <tr><td class="font-medium">Sortie numérique</td><td class="font-mono text-sm">EXIO7 (DO1)</td></tr>
+      <tr><td class="font-medium">USB</td><td class="font-mono text-sm">D− = GPIO19 · D+ = GPIO20</td></tr>
     </tbody>
   </table>
 </div>
 
-<Piege titre="Les broches (GPIO) sont à relever sur la fiche officielle" niveau="attention">
+Les « EXIO » sont les sorties du TCA9554 : on les commande par l'I2C, pas comme des broches de l'ESP32. Le tableau officiel signale aussi une ligne « BLC » sur EXIO4 que la documentation n'explique pas.
 
-Cette fiche ne donne volontairement aucun numéro de GPIO : ils ne figurent pas sur les photos du vendeur, et un numéro faux fait perdre des heures. À reprendre dans la documentation de Waveshare pour cette carte, puis à vérifier sur la carte elle-même avant de les publier ici.
+<Piege titre="Il existe au moins quatre versions de la carte" niveau="bloquant">
+
+Waveshare distingue les versions V1.0 à V4. Pour les reconnaître, on regarde la sérigraphie sous la nappe de l'écran : **aucune marque veut dire V1.0**, sinon la marque donne la version. Les photos du vendeur montrent un TCA9554, donc une V1 à V3 : la **V4 remplace le TCA9554 par une puce CH32V003** et ne se pilote plus de la même façon (la carte SD, par exemple). Les exemples de code sont propres à chaque version : on prend ceux de **sa** version, et on regarde le dos de la carte avant d'écrire une ligne.
 
 </Piege>
 
-Les exemples de code de Waveshare sont écrits pour Arduino et ESP-IDF. Ils servent de référence pour les broches et l'ordre d'initialisation, mais ne tournent pas tels quels en MicroPython.
+---
+
+## Les pièges relevés par Waveshare
+
+<Piege titre="Sur le bornier en 7-36 V, le tactile et l'I2C peuvent ne plus répondre" niveau="bloquant">
+
+Avec une alimentation de 7 à 36 V sur le bornier, la puce de charge SW6106 peut tirer le bus I2C vers le bas. Plus aucun composant I2C n'est reconnu : le tactile, l'horloge et le TCA9554 disparaissent. Waveshare conseille de **brancher une batterie lithium**, ou, sans batterie, de **couper la ligne I2C du SW6106**. C'est le cas qui nous concerne pour le pupitre alimenté en 24 V : à tester dès la réception, avant tout autre essai.
+
+</Piege>
+
+<Piege titre="CAN : à la livraison, la V1.0 et la V2.0 ne marchent pas" niveau="bloquant">
+
+Waveshare indique que le CAN n'émet ni ne reçoit sur la V1.0 tant qu'on n'a pas retiré 5 composants, et sur la V2.0 tant qu'on n'en a pas retiré 3. Les composants à retirer sont repérés sur des photos de leur FAQ. Le RS-485, lui, n'est pas concerné par cette remarque.
+
+</Piege>
+
+<Piege titre="RS-485 : la broche GPIO43 est aussi la console série" niveau="attention">
+
+Après un reset, le GPIO43 est relié à la sortie de la console série (UART0). Cela perturbe la réception sur le bus RS-485. Waveshare a documenté le problème sur la V4, avec ce remède : mettre le GPIO43 en entrée avec résistance de rappel (pull-up) après avoir configuré l'UART, et ne pas envoyer les messages de la console sur le port RS-485. À vérifier en MicroPython sur la carte (UART1 sur GPIO43/44, console désactivée).
+
+</Piege>
+
+<Piege titre="Sur batterie, la carte peut s'éteindre toute seule" niveau="attention">
+
+Sur les versions V1 à V3, si le courant consommé reste très faible, le SW6106 coupe sa sortie et la carte s'éteint. Waveshare propose de baisser le seuil de détection (écrire 0x0A dans le registre 0x38 du SW6106, adresse I2C 0x3C), ou d'écrire 0x01 dans le registre 0x03 toutes les secondes.
+
+</Piege>
+
+<Piege titre="Ne pas brancher la carte sur un chargeur USB-C rapide" niveau="attention">
+
+Sur certains ports USB-C à charge rapide, la tension peut monter et griller la diode de protection (TVS) : fumée, écran noir, voyant qui clignote. Waveshare indique que la solution consiste à retirer la diode TVS et le transistor MOS associés ; la carte se rallume alors avec un clic sur BAT_PWR. Le plus simple : alimenter en USB depuis un ordinateur ou un chargeur 5 V ordinaire.
+
+</Piege>
+
+<Piege titre="Carte microSD : tirer le CS au repos" niveau="attention">
+
+La carte SD partage le bus SPI avec l'initialisation de l'écran (GPIO1, GPIO2). Waveshare conseille de mettre le chip select de la SD à l'état haut avant de démarrer l'écran. Sur les V1 à V3, ce signal passe par le TCA9554 (EXIO3).
+
+</Piege>
+
+---
+
+## Pilotes et bibliothèques
+
+**Waveshare ne fournit pas d'exemple MicroPython pour cette carte.** Ses exemples officiels sont en Arduino et en ESP-IDF (version 5.2.5 ou plus récente). Ils donnent les broches et l'ordre d'initialisation, mais ne tournent pas tels quels en MicroPython. Voici ce qu'ils utilisent, et ce qu'il reste à trouver pour nous.
+
+### Ce que recommande Waveshare (Arduino)
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead><tr><th>Bibliothèque</th><th>Rôle</th><th>Version</th></tr></thead>
+    <tbody>
+      <tr><td class="font-mono text-sm">ESP32_Display_Panel</td><td class="text-base-content/60">Pilote de l'écran ST7701 et du tactile GT911</td><td>0.1.8</td></tr>
+      <tr><td class="font-mono text-sm">ESP32_IO_Expander</td><td class="text-base-content/60">Pilote du TCA9554 (installation hors ligne)</td><td>0.0.4</td></tr>
+      <tr><td class="font-mono text-sm">lvgl</td><td class="text-base-content/60">Bibliothèque graphique</td><td>8.4.0</td></tr>
+      <tr><td class="font-mono text-sm">GFX Library for Arduino</td><td class="text-base-content/60">Affichage des exemples de test</td><td>selon les exemples</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Les exemples Arduino (avec le paquet « esp32 » en version 3.0.7) : 01_PanelTest, 02_LVGL_Porting, 03_Rotation, 04_RS485_Test, 05_TWAIreceive, 06_TWAItransmit, 07_SD_Test. Côté ESP-IDF : 01_RS485_Test, 02_SD_Test, 03_RTC_Test, 04_TWAIreceive, 05_TWAItransmit, 06_LVGL_Proting.
+
+### Ce qu'il faut trouver ou écrire pour MicroPython
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead><tr><th>Élément</th><th>Interface</th><th>Piste</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td class="font-medium">Écran ST7701, 480 × 480</td><td>Bus RGB parallèle + SPI 3 fils</td><td class="text-base-content/60">Firmware MicroPython avec LVGL (projet lvgl_micropython) à compiler pour cette carte. Je n'ai trouvé aucun exemple existant pour cette carte précise</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Tactile GT911</td><td>I2C</td><td class="text-base-content/60">Pilote GT911 de lvgl_micropython, avec reset par le TCA9554</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">TCA9554 (reset écran, rétroéclairage, CS de la SD, buzzer)</td><td>I2C</td><td class="text-base-content/60">À écrire : quelques lignes d'I2C suffisent, mais il faut le faire avant d'initialiser l'écran</td><td class="text-warning">à écrire</td></tr>
+      <tr><td class="font-medium">Horloge PCF85063</td><td>I2C</td><td class="text-base-content/60">Bibliothèque MicroPython à trouver</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">RS-485 (Modbus RTU)</td><td>UART</td><td class="text-base-content/60">UART de MicroPython sur GPIO43/44, plus la bibliothèque maison <code>pupitre.py</code></td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">CAN</td><td>TWAI</td><td class="text-base-content/60">Module CAN du firmware MicroPython, à vérifier ; voir le piège sur les V1/V2</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">microSD</td><td>SPI</td><td class="text-base-content/60">Module <code>sdcard</code> de MicroPython, avec le CS passé par le TCA9554</td><td class="text-warning">à tester</td></tr>
+      <tr><td class="font-medium">Batterie SW6106</td><td>I2C (0x3C)</td><td class="text-base-content/60">Lecture du niveau possible en I2C ; pas de pilote prêt</td><td class="text-base-content/50">facultatif</td></tr>
+    </tbody>
+  </table>
+</div>
+
+*Rien de ce second tableau n'est encore testé sur la carte : à mettre à jour au fil des essais.*
 
 ---
 
 ## Origine de la carte
 
-Le modèle ESP32-S3-Touch-LCD-4 est une carte conçue par Waveshare. La carte commandée sur AliExpress porte la sérigraphie « ESP32-S3-Touch-LCD-4 480×480 pixels » et les mêmes composants, mais la boutique affiche son propre logo. À la réception, on regarde le dos de la carte : une mention Waveshare confirme l'origine.
+Le modèle ESP32-S3-Touch-LCD-4 est une carte conçue par Waveshare (référence 28154 pour la version tactile). La liste des composants de leur documentation est identique à celle des photos de la carte commandée sur AliExpress, dont la boutique affiche son propre logo. Il s'agit donc d'une Waveshare ou d'une copie fidèle. À la réception, on regarde le dos de la carte : une mention Waveshare confirme l'origine, et la sérigraphie sous la nappe de l'écran donne la version.
 
 ---
 
