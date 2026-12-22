@@ -212,9 +212,47 @@ if g.falling[2]:  alarme = False  # RESET</code></pre>
     </div>
 
     <!-- ASCENSEUR WAVESHARE -->
-    <div id="ascenseur-waveshare" class="rounded-xl border border-warning/30 bg-warning/5 p-5 text-sm leading-relaxed">
-      <h3 class="font-bold mb-2">🖥️ Variante sur écran tactile : ascenseur Wi-Fi</h3>
-      <p><strong>Cette variante s'exécute uniquement sur la Waveshare ESP32-S3-Touch-LCD-4, révision V4.</strong> Le GRAFCET de l'ascenseur s'affiche à côté de la cabine, et un téléphone commande les appels par Wi-Fi. Elle suppose la carte préparée de l'<a href={siteUrl('/ateliers/ecran-tactile/')} class="underline">atelier 15 — Écran tactile</a>. Les fichiers sont dans <a href="https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/avance/grafcet" class="underline">avance/grafcet</a> (<code>ascenseur_wifi.py</code>, <code>ascenseur_wifi.html</code>).</p>
+    <div id="ascenseur-waveshare" class="rounded-xl border border-warning/30 bg-warning/5 p-5 text-sm leading-relaxed space-y-4">
+      <h3 class="font-bold">🖥️ Variante sur écran tactile : ascenseur Wi-Fi</h3>
+      <p><strong>Cette variante s'exécute uniquement sur la Waveshare ESP32-S3-Touch-LCD-4, révision V4.</strong> Le GRAFCET de l'ascenseur s'affiche à côté de la cabine, et ton téléphone commande les appels par Wi-Fi. Elle suppose la carte préparée de l'<a href={siteUrl('/ateliers/ecran-tactile/')} class="underline">atelier 15 — Écran tactile</a> (firmware et pilotes déjà sur la carte).</p>
+
+      <div>
+        <h4 class="font-semibold mb-1">Pourquoi deux fichiers, un .py et un .html ?</h4>
+        <p>Le <code>.py</code> est le programme : il fait tourner le GRAFCET, dessine la cabine et lance un petit serveur web sur la carte. Le <code>.html</code> est la <strong>page que la carte envoie à ton téléphone</strong> : barre de position et deux boutons « Appeler en haut » et « Appeler en bas ». Le programme lit ce fichier dans la mémoire de la carte et l'envoie quand le téléphone se connecte. Il ne se lance pas : il doit simplement <strong>être sur la carte</strong>. S'il manque, le programme s'arrête au démarrage avec une erreur de fichier introuvable.</p>
+      </div>
+
+      <div>
+        <h4 class="font-semibold mb-1">Fichiers à copier à la racine de la carte</h4>
+        <ul class="list-disc list-inside space-y-1">
+          <li><code>ascenseur_wifi.py</code> et <code>ascenseur_wifi.html</code> : cet exemple</li>
+          <li><code>grafcet_complet.py</code> : le moteur GRAFCET ci-dessus</li>
+          <li><code>telephone.py</code>, <code>telephone.html</code> et <code>date.bin</code> : le Wi-Fi, les deux QR codes et la police (exemple 5 de l'atelier 15)</li>
+          <li>Les pilotes de la carte, déjà présents si elle est préparée : <code>carte.py</code>, <code>ch32v003.py</code>, <code>ecran_v4.py</code></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-semibold mb-1">Procédure</h4>
+        <ol class="list-decimal list-inside space-y-2">
+          <li>Récupère les fichiers sur GitHub : <a href="https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/avance/grafcet" class="underline">avance/grafcet</a> (ascenseur et moteur) et <a href="https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/atelier15-waveshare" class="underline">atelier15-waveshare</a> (<code>telephone</code> et <code>date.bin</code>).</li>
+          <li>Copie-les sur la carte, un à un, à la racine. Avec <code>mpremote</code>, branche la carte en USB et lance dans le dossier des fichiers :
+            <pre class="bg-base-300/30 rounded p-3 text-xs mt-2 overflow-x-auto"><code>mpremote fs cp ascenseur_wifi.py :
+mpremote fs cp ascenseur_wifi.html :
+mpremote fs cp grafcet_complet.py :
+mpremote fs cp telephone.py :
+mpremote fs cp telephone.html :
+mpremote fs cp date.bin :</code></pre>
+          </li>
+          <li>Pour que l'ascenseur démarre tout seul, remplace le contenu de <code>main.py</code> par une seule ligne :
+            <pre class="bg-base-300/30 rounded p-3 text-xs mt-2 overflow-x-auto"><code>import ascenseur_wifi</code></pre>
+            Le Wi-Fi doit démarrer avant l'écran : c'est pour cela qu'on lance l'exemple depuis <code>main.py</code>, puis RESET, et pas à la main.
+          </li>
+          <li>Appuie sur le bouton <strong>RESET</strong> de la carte (pas de redémarrage au clavier).</li>
+          <li>Scanne le premier QR code avec ton téléphone : il rejoint le Wi-Fi <code>Fablab-Payzac</code>. Le second QR code apparaît ; scanne-le pour ouvrir la page.</li>
+          <li>Touche « Appeler en haut » ou « Appeler en bas » sur le téléphone : la cabine se déplace sur la carte et le GRAFCET avance. Tout est simulé, rien n'est branché.</li>
+          <li>Pour revenir à la mire : remets <code>import mire</code> dans <code>main.py</code>, puis RESET.</li>
+        </ol>
+      </div>
     </div>
     <div>
       <GitHubCodeBlock repo={REPO} file="avance/grafcet/ascenseur_wifi.py" title="ascenseur_wifi.py — Ascenseur GRAFCET sur Waveshare 4″ V4 (cette carte uniquement)" />
