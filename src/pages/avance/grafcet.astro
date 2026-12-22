@@ -84,7 +84,7 @@ const description = 'Moteur GRAFCET complet conforme IEC 60848 en MicroPython su
         </thead>
         <tbody>
           <tr><td class="font-medium">1</td><td class="text-sm">Situation initiale</td><td class="text-sm text-base-content/60"><code>etape_initiale</code> — int ou liste</td></tr>
-          <tr><td class="font-medium">2</td><td class="text-sm">Validation = sources actives + réceptivité</td><td class="text-sm text-base-content/60"><code>franchir()</code> vérifie automatiquement</td></tr>
+          <tr><td class="font-medium">2</td><td class="text-sm">Validation : sources actives. Franchissement : transition validée et réceptivité vraie.</td><td class="text-sm text-base-content/60"><code>franchir()</code> vérifie les deux conditions</td></tr>
           <tr><td class="font-medium">3</td><td class="text-sm">Évolution : désactivation sources, activation cibles</td><td class="text-sm text-base-content/60">Passe 2 de <code>franchir()</code></td></tr>
           <tr><td class="font-medium">4</td><td class="text-sm">Franchissement simultané</td><td class="text-sm text-base-content/60">Deux passes : collecte puis application</td></tr>
           <tr><td class="font-medium">5</td><td class="text-sm">Activation/désactivation simultanées</td><td class="text-sm text-base-content/60">L'étape reste active (tempo, compt conservés)</td></tr>
@@ -209,6 +209,12 @@ if g.falling[2]:  alarme = False  # RESET</code></pre>
         </ul>
       </div>
       <GitHubCodeBlock repo={REPO} file="avance/grafcet/grafcet_complet.py" title="grafcet_complet.py — Moteur GRAFCET de référence" />
+    </div>
+
+    <!-- ASCENSEUR WAVESHARE -->
+    <div id="ascenseur-waveshare" class="rounded-xl border border-warning/30 bg-warning/5 p-5 text-sm leading-relaxed">
+      <h3 class="font-bold mb-2">🖥️ Variante sur écran tactile : ascenseur Wi-Fi</h3>
+      <p><strong>Cette variante s'exécute uniquement sur la Waveshare ESP32-S3-Touch-LCD-4, révision V4.</strong> Le GRAFCET de l'ascenseur s'affiche à côté de la cabine, et un téléphone commande les appels par Wi-Fi. Elle suppose la carte préparée de l'<a href={siteUrl('/ateliers/ecran-tactile/')} class="underline">atelier 15 — Écran tactile</a>. Les fichiers sont dans <a href="https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/avance/grafcet" class="underline">avance/grafcet</a> (<code>ascenseur_wifi.py</code>, <code>ascenseur_wifi.html</code>).</p>
     </div>
 
     <!-- ASCENSEUR COMPLET -->

@@ -66,11 +66,11 @@ import { siteUrl } from '../../../utils/url';
 | 2 | SW6106 | Charge et décharge de la batterie lithium |
 | 3 | TJA1051 | Émetteur-récepteur CAN |
 | 4 | SP3485 | Émetteur-récepteur RS-485 |
-| 5 | PCF85063 | Horloge temps réel (RTC), avec sa pile de secours |
-| 6 | TCA9554 | Extension d'entrées/sorties (en I2C) |
+| 5 | PCF85063 | Horloge temps réel (RTC) alimentée par le 3,3 V de la carte |
+| 6 | TCA9554 (V1 à V3) ou CH32V003 (V4) | Extension d'entrées/sorties en I2C |
 | 7 | XL1509 | Alimentation à découpage : accepte de 7 à 36 V |
 | 8 | Bornier 10 broches | Alimentation, RS-485, CAN, I2C |
-| 9 | Connecteur de pile RTC | Pile rechargeable de l'horloge |
+| 9 | Connecteur de secours RTC (BAT1 sur V4) | Batterie RTC rechargeable compatible uniquement |
 | 10 | USB-C | Alimentation, flashage, console série |
 | 11 | Lecteur microSD | Stockage |
 | 12 | Connecteur batterie PH2.0 | Batterie lithium 3,7 V |
@@ -115,6 +115,29 @@ Les photos du vendeur ne mentionnent aucune isolation galvanique sur le RS-485 n
 
 ## Les broches (GPIO)
 
+### V4 : la carte du fablab
+
+Le firmware d'usine de notre exemplaire cible le **CH32V003 à l'adresse 0x24**, caractéristique de la V4. Les affectations ci-dessous viennent des [exemples V4 de Waveshare](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-4/tree/main/examples).
+
+Le 21/12/2026, sous MicroPython 1.29.0 avec PSRAM octale, notre carte a répondu à `0x24`, `0x51` et `0x5D` avant et après initialisation. Le tactile a renvoyé l'identifiant `911`. Aucune réponse à `0x3C` lors de cet essai. Les bips ont permis de vérifier le sens du rétroéclairage : **sur notre exemplaire, la valeur brute 255 donne le noir et 0 éclaire la dalle**. Le pilote inverse la commande pour que `luminosite(0)` éteigne la lumière.
+
+| Fonction | Raccordement V4 |
+|---|---|
+| I2C à 400 kHz | SDA = GPIO15, SCL = GPIO7 |
+| Tactile GT911 | INT = GPIO16, reset = EXIO1 actif à 0 |
+| Écran ST7701 | SPI 3 fils : données GPIO1, horloge GPIO2, CS GPIO42 ; reset EXIO3 actif à 0 |
+| Bus RGB | DE 40, VSYNC 39, HSYNC 38, PCLK 41 ; rouge 46/3/8/18/17, vert 14/13/12/11/10/9, bleu 5/45/48/47/21 |
+| Alimentation des périphériques | EXIO5 à 1 pour activer SYS_EN |
+| Buzzer | EXIO6 à 1 pour sonner |
+| Interruption RTC | EXIO7 en entrée |
+| Rétroéclairage | `luminosite(0)` à `luminosite(255)` ; PWM brut inversé |
+| microSD en SPI | SCK 2, MOSI 1, MISO 4, CS sur EXIO4 ; initialiser l'écran avant la carte SD |
+| RS-485 et CAN | RS-485 : RX 43, TX 44 ; CAN : RX 0, TX 6 |
+
+Le [pilote Waveshare](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-4/tree/main/examples/arduino/libraries/WS_CH32_IO/src) utilise les registres `0x02` (direction), `0x03` (sorties), `0x04` (entrées), `0x05` (PWM), `0x06` (mesure batterie sur 10 bits) et `0x07` (interruption RTC).
+
+### Anciennes versions V1 à V3
+
 Relevé sur la [documentation officielle de Waveshare](https://docs.waveshare.com/ESP32-S3-Touch-LCD-4) (SKU 28154) le 16/12/2026, pour les versions V1 à V3 (celles qui ont le TCA9554).
 
 <div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
@@ -155,7 +178,7 @@ Waveshare distingue les versions V1.0 à V4. Pour les reconnaître, on regarde l
 
 <Piege titre="Sur le bornier en 7-36 V, le tactile et l'I2C peuvent ne plus répondre" niveau="bloquant">
 
-Avec une alimentation de 7 à 36 V sur le bornier, la puce de charge SW6106 peut tirer le bus I2C vers le bas. Plus aucun composant I2C n'est reconnu : le tactile, l'horloge et le TCA9554 disparaissent. Waveshare conseille de **brancher une batterie lithium**, ou, sans batterie, de **couper la ligne I2C du SW6106**. C'est le cas qui nous concerne pour le pupitre alimenté en 24 V : à tester dès la réception, avant tout autre essai.
+Avec une alimentation de 7 à 36 V sur le bornier, le SW6106 peut bloquer le bus I2C : le tactile, l'horloge et l'expandeur deviennent inaccessibles. Faire les premiers essais en **USB-C seul**. Avant toute modification matérielle pour le fonctionnement en 24 V, vérifier la révision et les consignes de Waveshare.
 
 </Piege>
 
@@ -183,7 +206,7 @@ Sur certains ports USB-C à charge rapide, la tension peut monter et griller la 
 
 </Piege>
 
-<Piege titre="Carte microSD : tirer le CS au repos" niveau="attention">
+<Piege titre="Carte microSD sur V1 à V3 : tirer le CS au repos" niveau="attention">
 
 La carte SD partage le bus SPI avec l'initialisation de l'écran (GPIO1, GPIO2). Waveshare conseille de mettre le chip select de la SD à l'état haut avant de démarrer l'écran. Sur les V1 à V3, ce signal passe par le TCA9554 (EXIO3).
 
@@ -195,7 +218,7 @@ La carte SD partage le bus SPI avec l'initialisation de l'écran (GPIO1, GPIO2).
 
 **Waveshare ne fournit pas d'exemple MicroPython pour cette carte.** Ses exemples officiels sont en Arduino et en ESP-IDF (version 5.2.5 ou plus récente). Ils donnent les broches et l'ordre d'initialisation, mais ne tournent pas tels quels en MicroPython. Voici ce qu'ils utilisent, et ce qu'il reste à trouver pour nous.
 
-### Ce que recommande Waveshare (Arduino)
+### Exemples Arduino des versions V1 à V3
 
 <div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
   <table class="table table-zebra w-full">
@@ -217,19 +240,22 @@ Les exemples Arduino (avec le paquet « esp32 » en version 3.0.7) : 01_PanelTes
   <table class="table table-zebra w-full">
     <thead><tr><th>Élément</th><th>Interface</th><th>Piste</th><th>État</th></tr></thead>
     <tbody>
-      <tr><td class="font-medium">Écran ST7701, 480 × 480</td><td>Bus RGB parallèle + SPI 3 fils</td><td class="text-base-content/60">Le projet lvgl_micropython contient un pilote ST7701 (bus RGB, SPI 3 fils, broches partagées) : le firmware est à compiler pour cette carte. Aucun exemple existant pour cette carte précise. Pistes pour la séquence d'initialisation : les types 13 (panneau 4″ 480×480 TL040WVS03) ou 9 (Guition 4848S040), à essayer</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">Tactile GT911</td><td>I2C</td><td class="text-base-content/60">Pilote GT911 de lvgl_micropython (adresses 0x5D ou 0x14). Son reset passe par le TCA9554 : il faut lui fournir un objet « broche » écrit par nous</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">TCA9554 (reset écran, rétroéclairage, CS de la SD, buzzer)</td><td>I2C</td><td class="text-base-content/60"><a href="https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/tca9554.py" class="text-primary hover:underline font-mono">tca9554.py</a> : à utiliser avant d'initialiser l'écran</td><td class="text-warning">écrit, non testé</td></tr>
-      <tr><td class="font-medium">Horloge PCF85063</td><td>I2C</td><td class="text-base-content/60">Bibliothèque MicroPython à trouver</td><td class="text-warning">à tester</td></tr>
+      <tr><td>Écran ST7701</td><td>RGB + SPI 3 fils</td><td>Firmware LVGL compilé avec MicroPython 1.27.0. La mire à quatre couleurs s'affiche au démarrage. Deux tampons internes de 10 lignes et une fréquence de 8 MHz suppriment le décalage de l'image observé avec le pilote d'origine.</td><td>vérifié sur V4</td></tr>
+      <tr><td>Tactile GT911</td><td>I2C (0x5D ou 0x14)</td><td>Le pilote lit la résolution 480 × 480. Sur la mire, le bouton change de couleur et compte les appuis.</td><td>vérifié sur V4</td></tr>
+      <tr><td>CH32V003 (V4)</td><td>I2C (0x24)</td><td><code>ch32v003.py</code> : alimentation, resets, luminosité et buzzer</td><td>Bips et lumière vérifiés</td></tr>
+      <tr><td>TCA9554 (V1 à V3)</td><td>I2C</td><td><code>v1-v3/tca9554.py</code></td><td>non testé</td></tr>
+      <tr><td class="font-medium">Horloge PCF85063</td><td>I2C (0x51)</td><td><code>pcf85063.py</code> et <code>horloge.py</code> : réglage et lecture de l'heure locale. Maintien sur batterie à vérifier.</td><td>lecture et réglage vérifiés</td></tr>
       <tr><td class="font-medium">RS-485 (Modbus RTU)</td><td>UART</td><td class="text-base-content/60">UART de MicroPython sur GPIO43/44, plus la bibliothèque maison <code>pupitre.py</code></td><td class="text-warning">à tester</td></tr>
       <tr><td class="font-medium">CAN</td><td>TWAI</td><td class="text-base-content/60">Pas de CAN officiel pour l'ESP32 dans MicroPython (proposition non fusionnée à ma connaissance) ; module tiers micropython-esp32-twai à compiler dans le firmware. Voir aussi le piège sur les V1/V2</td><td class="text-warning">à tester</td></tr>
-      <tr><td class="font-medium">microSD</td><td>SPI</td><td class="text-base-content/60">Module <code>sdcard</code> de MicroPython, avec le CS passé par le TCA9554</td><td class="text-warning">à tester</td></tr>
+      <tr><td>microSD</td><td>SPI</td><td>V4 : lecture FAT32 et affichage d'une photo vérifiés avec CS sur EXIO4, après échec du mode SDMMC. V1 à V3 : CS sur le TCA9554.</td><td>lecture vérifiée sur V4</td></tr>
       <tr><td class="font-medium">Batterie SW6106</td><td>I2C (0x3C)</td><td class="text-base-content/60">Lecture du niveau possible en I2C ; pas de pilote prêt</td><td class="text-base-content/50">facultatif</td></tr>
     </tbody>
   </table>
 </div>
 
-**Premier essai à la réception :** les fichiers [carte.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/carte.py) (broches et mise en route) et [test_expandeur.py](https://github.com/vincent-herm/fablab-esp32-ateliers/blob/main/composants/waveshare-touch-lcd-4/test_expandeur.py) (scan I2C, recherche du TCA9554, trois bips de buzzer) sont dans le dossier [composants/waveshare-touch-lcd-4](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4). Ils conviennent aux versions V1 à V3.
+**Atelier et exemples :** les exemples tactiles (mire, ardoise, luminosité, horloge, QR Wi-Fi, microSD) forment l'[atelier 15 — Écran tactile](/ateliers/ecran-tactile/) ; l'ascenseur GRAFCET est dans [l'exemple de référence GRAFCET](/avance/grafcet/#ascenseur-waveshare). Ces exemples ne concernent que la V4.
+
+**Premier essai V4 :** sauvegarder la flash avant de remplacer la démo d'usine. Sous MicroPython, suivre le [diagnostic du fablab](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4) : scan I2C, trois bips, puis cinq niveaux de lumière. L'écran peut rester sans image. Pour les anciennes cartes, utiliser le sous-dossier `v1-v3`.
 
 *Rien de ce second tableau n'est encore testé sur la carte : à mettre à jour au fil des essais.*
 
@@ -237,7 +263,7 @@ Les exemples Arduino (avec le paquet « esp32 » en version 3.0.7) : 01_PanelTes
 
 ## Origine de la carte
 
-Le modèle ESP32-S3-Touch-LCD-4 est une carte conçue par Waveshare (référence 28154 pour la version tactile). La liste des composants de leur documentation est identique à celle des photos de la carte commandée sur AliExpress, dont la boutique affiche son propre logo. Il s'agit donc d'une Waveshare ou d'une copie fidèle. À la réception, on regarde le dos de la carte : une mention Waveshare confirme l'origine, et la sérigraphie sous la nappe de l'écran donne la version.
+Waveshare a conçu la version tactile sous la référence 28154. La démo d'usine de notre exemplaire acheté sur AliExpress correspond aux exemples du constructeur. C'est un indice sur son origine. Pour vérifier la révision, regarder la sérigraphie sous la nappe de l'écran.
 
 ---
 

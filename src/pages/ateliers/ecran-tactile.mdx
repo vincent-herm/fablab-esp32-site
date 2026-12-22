@@ -1,0 +1,78 @@
+---
+title: 'Écran tactile Waveshare 4″'
+description: "Une carte avec écran tactile couleur, Wi-Fi et horloge : dessine à l'ardoise, règle la lumière, affiche l'heure, ouvre une page sur ton téléphone par QR code et lis une carte microSD."
+level: 'intermediaire'
+duration: '2h'
+tags: ['ESP32', 'LVGL', 'Écran tactile', 'Wi-Fi', 'Waveshare']
+---
+
+import Layout from '../../layouts/Layout.astro';
+import Prediction from '../../components/Prediction.astro';
+import Piege from '../../components/Piege.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import { siteUrl } from '../../utils/url';
+
+<Layout title="Atelier 15 — Écran tactile Waveshare 4″" description="Écran tactile 480 × 480 avec MicroPython et LVGL sur la Waveshare ESP32-S3-Touch-LCD-4 : mire, ardoise, luminosité, horloge, QR Wi-Fi, microSD.">
+
+<section class="py-12 hero-pattern border-b border-base-200/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="font-mono text-primary/60 text-sm font-bold bg-primary/10 px-3 py-1 rounded-lg">ATELIER 15</span>
+      <DifficultyBadge level="intermediaire" />
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black mb-4">Écran tactile Waveshare 4″</h1>
+    <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-6">
+      Un écran couleur qui réagit au doigt, avec sa propre horloge, son Wi-Fi et un lecteur de carte microSD. Tu dessines, tu règles la lumière, tu affiches l'heure, tu ouvres une page sur ton téléphone avec un QR code et tu lis une photo sur carte SD. Rien à câbler.
+    </p>
+    <div class="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm leading-relaxed">
+      <strong>Cette carte uniquement :</strong> Waveshare <strong>ESP32-S3-Touch-LCD-4, révision V4</strong> (480 × 480). Les programmes de cet atelier ne fonctionnent pas tels quels sur une autre carte ni sur une autre révision.
+    </div>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
+
+## Une carte déjà préparée
+
+Cette carte n'utilise pas le MicroPython installé avec Thonny. Elle fonctionne avec un **firmware spécial** (MicroPython avec la bibliothèque graphique LVGL, corrigé pour cet écran). En atelier, **la carte t'est remise déjà préparée** : firmware flashé et pilotes copiés dessus. On t'explique ce qui a été fait, tu n'as pas à le refaire. Si tu veux le faire chez toi, la procédure est dans la [fiche de la carte](/doc/composants/waveshare-touch-lcd-4/).
+
+## Les six exemples
+
+| N° | Exemple | Ce que tu vois |
+|---|---|---|
+| 0 | Mire | Quatre couleurs, un bouton et un compteur |
+| 1 | Ardoise | Tu dessines au doigt, gomme et palette |
+| 2 | Luminosité | Un curseur règle le rétroéclairage |
+| 3 | Horloge | L'heure et la date, lues sur la puce horloge |
+| 4 | Téléphone | Deux QR codes : Wi-Fi, puis page locale commandée depuis ton téléphone |
+| 5 | Carte microSD | Lecture d'une carte, puis d'une photo |
+
+<Prediction>
+
+Avant de lancer l'exemple 2, devine : si tu mets le curseur au minimum, l'écran devient-il noir ? (Réponse : non, le minimum est volontairement à 5 % pour que tu retrouves toujours les commandes.)
+
+</Prediction>
+
+Les fichiers de chaque exemple sont dans le dossier [atelier15-waveshare](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/atelier15-waveshare) du dépôt, avec le mode d'emploi. Les pilotes de la carte sont dans le dossier [composants/waveshare-touch-lcd-4](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4).
+
+<Piege titre="Ne pas redémarrer au clavier" niveau="attention">
+
+Avec l'écran allumé, évite le redémarrage logiciel (Ctrl-D) : l'affichage peut se bloquer. Appuie sur le bouton **RESET** de la carte.
+
+</Piege>
+
+## Pour aller plus loin
+
+Avec cette même carte, un **ascenseur simulé** commandé depuis ton téléphone et piloté par un GRAFCET : voir [l'exemple de référence GRAFCET](/avance/grafcet/#ascenseur-waveshare).
+
+<div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
+  <a href={siteUrl('/ateliers/claps/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">Claps</div></div>
+  </a>
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40">
+    <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
+  </div>
+</div>
+
+</div>
+</Layout>
