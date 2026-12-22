@@ -7,12 +7,26 @@ tags: ['ESP32', 'LVGL', 'Écran tactile', 'Wi-Fi', 'Waveshare']
 ---
 
 import Layout from '../../layouts/Layout.astro';
+import GitHubCodeBlock from '../../components/GitHubCodeBlock.astro';
+import ToiDeJouer from '../../components/ToiDeJouer.astro';
 import Prediction from '../../components/Prediction.astro';
 import Piege from '../../components/Piege.astro';
 import DifficultyBadge from '../../components/DifficultyBadge.astro';
 import { siteUrl } from '../../utils/url';
 
 <Layout title="Atelier 15 — Écran tactile Waveshare 4″" description="Écran tactile 480 × 480 avec MicroPython et LVGL sur la Waveshare ESP32-S3-Touch-LCD-4 : mire, ardoise, luminosité, horloge, QR Wi-Fi, microSD.">
+
+<div class="border-b border-base-200/60 bg-base-200/20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex items-center gap-2 text-sm text-base-content/50">
+      <a href={siteUrl('/')} class="hover:text-base-content transition-colors">Accueil</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <a href={siteUrl('/ateliers/')} class="hover:text-base-content transition-colors">Ateliers</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-base-content/80">Écran tactile</span>
+    </div>
+  </div>
+</div>
 
 <section class="py-12 hero-pattern border-b border-base-200/60">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,42 +38,313 @@ import { siteUrl } from '../../utils/url';
     <p class="text-base-content/65 text-lg leading-relaxed max-w-2xl mb-6">
       Un écran couleur qui réagit au doigt, avec sa propre horloge, son Wi-Fi et un lecteur de carte microSD. Tu dessines, tu règles la lumière, tu affiches l'heure, tu ouvres une page sur ton téléphone avec un QR code et tu lis une photo sur carte SD. Rien à câbler.
     </p>
-    <div class="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm leading-relaxed">
+    <div class="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm leading-relaxed mb-6">
       <strong>Cette carte uniquement :</strong> Waveshare <strong>ESP32-S3-Touch-LCD-4, révision V4</strong> (480 × 480). Les programmes de cet atelier ne fonctionnent pas tels quels sur une autre carte ni sur une autre révision.
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2 text-sm text-base-content/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        2h
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {['ESP32', 'LVGL', 'Écran tactile', 'Wi-Fi', 'Waveshare'].map(tag => (
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-base-200/60 text-base-content/50 font-mono">{tag}</span>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mdx-content">
 
+## Ce que tu vas créer
+
+Six petits programmes, du plus simple au plus complet. Chaque programme est **complet et déjà testé** sur la carte : tu le lis, tu **prédis** ce qu'il va faire, tu le lances, puis tu le modifies.
+
+Le but n'est pas de tout écrire toi-même, mais de **comprendre ce que fait le code** et de savoir quoi faire quand il ne marche pas.
+
+---
+
+## Matériel nécessaire
+
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Composant</th><th>Quantité</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-medium">Waveshare ESP32-S3-Touch-LCD-4 (V4)</td><td>1</td><td class="text-base-content/60">Écran 480 × 480 tactile, Wi-Fi, horloge, lecteur microSD. <strong>Livrée préparée</strong>.</td></tr>
+      <tr><td class="font-medium">Câble USB-C</td><td>1</td><td class="text-base-content/60">De données, branché sur l'ordinateur. Alimente aussi la carte.</td></tr>
+      <tr><td class="font-medium">Carte microSD</td><td>1</td><td class="text-base-content/60">Manip 5 seulement : FAT32, 8 Go ou moins</td></tr>
+      <tr><td class="font-medium">Téléphone</td><td>1</td><td class="text-base-content/60">Manip 4 : lit les QR codes et ouvre la page</td></tr>
+      <tr><td class="font-medium">Ordinateur</td><td>1</td><td class="text-base-content/60">Pour la console MicroPython de la carte</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Rien à câbler : l'écran, le tactile, l'horloge, le Wi-Fi et le lecteur microSD sont sur la carte.
+
+---
+
 ## Une carte déjà préparée
 
-Cette carte n'utilise pas le MicroPython installé avec Thonny. Elle fonctionne avec un **firmware spécial** (MicroPython avec la bibliothèque graphique LVGL, corrigé pour cet écran). En atelier, **la carte t'est remise déjà préparée** : firmware flashé et pilotes copiés dessus. On t'explique ce qui a été fait, tu n'as pas à le refaire. Si tu veux le faire chez toi, la procédure est dans la [fiche de la carte](/doc/composants/waveshare-touch-lcd-4/).
+Cette carte n'utilise pas le MicroPython standard installé avec Thonny. Elle fonctionne avec un **firmware spécial** : MicroPython avec la bibliothèque graphique LVGL, corrigé pour cet écran. **En atelier, la carte t'est remise déjà préparée** : firmware flashé et pilotes copiés dessus. On t'explique ce qui a été fait, tu n'as pas à le refaire.
 
-## Les six exemples
+Les pilotes copiés sur la carte sont ceux du dossier [composants/waveshare-touch-lcd-4](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4) :
 
-| N° | Exemple | Ce que tu vois |
-|---|---|---|
-| 0 | Mire | Quatre couleurs, un bouton et un compteur |
-| 1 | Ardoise | Tu dessines au doigt, gomme et palette |
-| 2 | Luminosité | Un curseur règle le rétroéclairage |
-| 3 | Horloge | L'heure et la date, lues sur la puce horloge |
-| 4 | Téléphone | Deux QR codes : Wi-Fi, puis page locale commandée depuis ton téléphone |
-| 5 | Carte microSD | Lecture d'une carte, puis d'une photo |
+<div class="overflow-x-auto rounded-xl border border-base-200/80 my-6">
+  <table class="table table-zebra w-full">
+    <thead>
+      <tr><th>Fichier</th><th>Rôle</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="font-mono text-sm">carte.py</td><td>Les broches de la carte V4</td></tr>
+      <tr><td class="font-mono text-sm">ch32v003.py</td><td>La puce qui commande la lumière, le buzzer et les resets</td></tr>
+      <tr><td class="font-mono text-sm">ecran_v4.py</td><td>Démarre l'écran et le tactile</td></tr>
+      <tr><td class="font-mono text-sm">pcf85063.py</td><td>La puce horloge</td></tr>
+      <tr><td class="font-mono text-sm">microsd_v4.py, sdcard.py</td><td>Le lecteur de carte microSD</td></tr>
+    </tbody>
+  </table>
+</div>
 
-<Prediction>
+Pour le faire chez toi, la procédure est dans la [fiche de la carte](/doc/composants/waveshare-touch-lcd-4/). Les fichiers de chaque manip vont **à la racine de la carte**.
 
-Avant de lancer l'exemple 2, devine : si tu mets le curseur au minimum, l'écran devient-il noir ? (Réponse : non, le minimum est volontairement à 5 % pour que tu retrouves toujours les commandes.)
+<Piege titre="Ne redémarre pas la carte au clavier" niveau="attention">
+
+**Quand ?** Quand tu es tenté de faire Ctrl-D dans la console pour relancer.
+
+**Pourquoi ?** L'écran est alimenté en continu par la carte. Un redémarrage logiciel peut bloquer l'affichage, ou le décaler en deux demi-écrans.
+
+**Que faire ?** Appuie sur le bouton **RESET** de la carte.
+
+</Piege>
+
+---
+
+## Manip 1 — La mire : un bouton qui réagit
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/mire.py"
+  language="python"
+  title="mire.py"
+/>
+
+<Prediction question="Tu touches le bouton trois fois. Quelle est sa couleur, et que dit le compteur ?">
+
+**Vert, et « Appuis : 3 ».** À chaque appui, la fonction `changer` ajoute 1 à `appuis`, puis choisit la couleur selon `appuis % 2` : un nombre impair donne le vert, un nombre pair le bleu. Le bouton alterne donc vert, bleu, vert. Le texte du bouton devient « ENCORE ! » dès le premier appui.
 
 </Prediction>
 
-Les fichiers de chaque exemple sont dans le dossier [atelier15-waveshare](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/atelier15-waveshare) du dépôt, avec le mode d'emploi. Les pilotes de la carte sont dans le dossier [composants/waveshare-touch-lcd-4](https://github.com/vincent-herm/fablab-esp32-ateliers/tree/main/composants/waveshare-touch-lcd-4).
+<ToiDeJouer>
 
-<Piege titre="Ne pas redémarrer au clavier" niveau="attention">
+- Change `0x087759` et `0x1856B0` pour choisir tes deux couleurs (format `0xRRGGBB`)
+- Fais changer la couleur seulement tous les 3 appuis (indice : `appuis % 3`)
+- Remplace « TOUCHEZ ICI » par ton prénom
 
-Avec l'écran allumé, évite le redémarrage logiciel (Ctrl-D) : l'affichage peut se bloquer. Appuie sur le bouton **RESET** de la carte.
+</ToiDeJouer>
+
+---
+
+## Manip 2 — L'ardoise
+
+Le programme dessine dans un **tableau de pixels en mémoire** (480 × 480 × 2 octets), que l'écran affiche. Lance-le depuis la console de la carte :
+
+```python
+import dessin; dessin.animer()
+```
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/dessin.py"
+  language="python"
+  title="dessin.py"
+/>
+
+<Prediction question="Combien d'octets occupe le papier de l'ardoise (la variable tampon) ?">
+
+**460 800 octets.** Le papier fait 480 × 480 pixels et chaque pixel prend 2 octets (couleur RGB565). C'est trop pour la petite mémoire d'un ESP32 classique : la carte a une mémoire supplémentaire (PSRAM de 8 Mo) pour ça.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change les couleurs de la palette dans `couleurs`
+- Rends le crayon plus gros : `r = 3` dans `segment`
+- Regarde la gomme : quel rayon utilise-t-elle ? (`14 if choix == 5`)
+
+</ToiDeJouer>
+
+<Piege titre="Comment rendre la console ?" niveau="attention">
+
+L'ardoise tourne dans une boucle sans fin. Pour retrouver la console, tape **Ctrl-C**.
 
 </Piege>
+
+---
+
+## Manip 3 — La luminosité
+
+Depuis la console, à la suite de l'ardoise ou de la mire :
+
+```python
+import luminosite
+```
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/luminosite.py"
+  language="python"
+  title="luminosite.py"
+/>
+
+<Prediction question="Tu mets le curseur tout à gauche. L'écran devient-il noir ?">
+
+**Non, il reste allumé à 5 %.** `curseur.set_range(5, 100)` interdit volontairement de descendre plus bas : si l'écran devenait noir, tu ne verrais plus les commandes pour le rallumer. Les boutons 10, 50 et 100 % sont des raccourcis.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Remplace `(10, 50, 100)` par `(25, 50, 75)` pour changer les raccourcis
+- Mets `curseur.set_range(0, 100)` : que se passe-t-il à 0 ? (si l'écran noircit, appuie sur RESET)
+- Ajoute un quatrième bouton
+
+</ToiDeJouer>
+
+---
+
+## Manip 4 — L'horloge
+
+L'heure vient de la puce horloge de la carte (PCF85063), lue par I2C. Le programme **ne la règle pas**, il l'affiche seulement. Depuis la console :
+
+```python
+import horloge
+```
+
+Il a besoin de trois polices (`heure.bin`, `secondes.bin`, `date.bin`) copiées à la racine, avec la licence de la police Barlow (`OFL-Barlow.txt`).
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/horloge.py"
+  language="python"
+  title="horloge.py"
+/>
+
+<Prediction question="Pourquoi le programme charge-t-il trois polices différentes (heure, secondes, date) ?">
+
+**Pour que chaque texte ait la bonne taille sans être agrandi.** Une petite police agrandie devient floue et perd ses accents. Ici chaque police est préparée à sa taille réelle : 210 pixels pour les chiffres de l'heure, 94 pour la date et 34 pour les secondes.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change la couleur des secondes (`0xFFBD48`) et celle des deux points
+- Mets le rafraîchissement à 1000 ms au lieu de 250 (`lv.timer_create(actualiser, 250, None)`)
+- Retire la barre de progression des secondes
+
+</ToiDeJouer>
+
+<Piege titre="L'écran affiche « Heure indisponible »" niveau="attention">
+
+**Quand ?** Quand la carte ne répond plus sur le bus I2C, ou que la puce horloge n'a pas été réglée.
+
+**Que faire ?** Appuie sur RESET et relance. Si l'heure est fausse, elle n'a pas été réglée. Le maintien de l'heure carte débranchée n'est pas encore vérifié sur cette carte.
+
+</Piege>
+
+---
+
+## Manip 5 — La page sur ton téléphone
+
+La carte crée son propre Wi-Fi et affiche **deux QR codes l'un après l'autre**. Le premier fait rejoindre le Wi-Fi, le second ouvre une page qui commande la luminosité depuis ton téléphone. Les deux fichiers `telephone.py` et `telephone.html` vont à la racine.
+
+Pour cette manip, la carte doit démarrer le Wi-Fi **avant** l'écran. Dans `main.py`, remplace `import mire` par `import telephone`, puis appuie sur **RESET**. Pour revenir à la mire, remets `import mire` et fais RESET.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/telephone.py"
+  language="python"
+  title="telephone.py"
+/>
+
+<Prediction question="Pourquoi y a-t-il deux QR codes et pas un seul ?">
+
+**Parce qu'ils font deux choses différentes.** Le premier contient le nom du Wi-Fi et son mot de passe : ton téléphone s'y connecte. Une fois connecté, `wifi.isconnected()` devient vrai et la carte affiche le second, qui contient l'adresse `http://192.168.4.1/` de la page. Le mot de passe est tiré au hasard à chaque démarrage (`os.urandom`), donc il change chaque fois.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Change le nom du Wi-Fi (`nom = "Fablab-Payzac"`)
+- Change le seuil minimum de luminosité accepté par la page (`5 <= int(valeur) <= 100`)
+- Observe `telephone.html` : comment la page envoie-t-elle le niveau à la carte ?
+
+</ToiDeJouer>
+
+<Piege titre="Les deux moitiés d'écran sont permutées" niveau="attention">
+
+**Quand ?** Si le Wi-Fi est démarré après l'écran.
+
+**Pourquoi ?** L'initialisation de la radio interrompt un instant le transfert des pixels. Le programme démarre donc le Wi-Fi **avant** l'écran, et c'est pour ça qu'il faut le lancer depuis `main.py` puis faire RESET, et non à la main.
+
+</Piege>
+
+---
+
+## Manip 6 — La carte microSD
+
+Insère la carte microSD **carte hors tension**, puis lance le diagnostic :
+
+```python
+import test_sd
+```
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/test_sd.py"
+  language="python"
+  title="test_sd.py"
+/>
+
+Ensuite, pour afficher une photo `CHAT.BMP` placée à la racine de la carte :
+
+```python
+import photo_sd; photo_sd.afficher()
+```
+
+La photo doit être un BMP de 480 × 480 pixels en RGB565. En atelier, la carte microSD est fournie avec la photo.
+
+<GitHubCodeBlock
+  repo="vincent-herm/fablab-esp32-ateliers"
+  file="atelier15-waveshare/photo_sd.py"
+  language="python"
+  title="photo_sd.py"
+/>
+
+<Prediction question="Le test lit la carte puis écrit un fichier. Que reste-t-il sur la carte à la fin ?">
+
+**Rien.** Le test écrit un petit fichier au nom aléatoire, le relit pour vérifier, puis le supprime (`os.remove`). Les fichiers qui sont déjà sur la carte ne sont jamais modifiés. Le formatage n'est jamais proposé.
+
+</Prediction>
+
+<ToiDeJouer>
+
+- Mets un autre fichier BMP et appelle `photo_sd.afficher("PHOTO.BMP")`
+- Change le texte du fichier de test écrit sur la carte
+- Cherche comment le programme vérifie que le BMP a la bonne taille
+
+</ToiDeJouer>
+
+<Piege titre="« Pas de réponse » juste après un RESET" niveau="attention">
+
+**Quand ?** Au premier accès à la carte après un redémarrage.
+
+**Que faire ?** Relance simplement le test une seconde fois : le premier essai échoue parfois, le deuxième passe. Si ça persiste, retire et réinsère la carte **hors tension**.
+
+</Piege>
+
+---
 
 ## Pour aller plus loin
 
@@ -67,9 +352,10 @@ Avec cette même carte, un **ascenseur simulé** commandé depuis ton téléphon
 
 <div class="border-t border-base-200/60 pt-10 mt-10 flex items-center justify-between">
   <a href={siteUrl('/ateliers/claps/')} class="group flex items-center gap-3 rounded-xl border border-base-200/80 bg-base-200/30 px-5 py-4 hover:border-primary/30 transition-colors">
+    <svg class="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:-translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
     <div><div class="text-xs text-base-content/50 mb-0.5">Atelier précédent</div><div class="font-semibold text-sm group-hover:text-primary transition-colors">Claps</div></div>
   </a>
-  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40">
+  <div class="rounded-xl border border-base-200/40 bg-base-200/10 px-5 py-4 opacity-40 cursor-not-allowed">
     <div class="text-right"><div class="text-xs text-base-content/50 mb-0.5">Atelier suivant</div><div class="font-semibold text-sm text-base-content/40">Bientôt disponible</div></div>
   </div>
 </div>
